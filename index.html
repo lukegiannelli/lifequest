@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#15130f">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="icon-192.png?v=1">
+<meta name="apple-mobile-web-app-title" content="Life Quest">
+<title>Life Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a game you open daily — Luke's house style
+   IDEA: a honeycomb you fill; each realm of life is a cell that fills with honey as quests get done
+   PICTURE: the live honeycomb itself, tap a cell to open that realm
+   COLOUR+TYPE: deep earth ground, one honey/petal accent, Fraunces titles + DM Sans body
+   LAYOUT: one 760px column, sticky header, bottom tab bar, stacked cards */
+:root{color-scheme:light dark;--bg:light-dark(#f8f2e4,#15130f);--card:light-dark(#ffffff,#1f1b15);--ink:light-dark(#241f19,#f3ece0);--quiet:light-dark(#6d6457,#a99f90);--line:light-dark(#e6dccb,#3a3328);--acc:#f2b632;--acc2:#ffd76a;--comb:light-dark(#efe6d4,#2b251c);--warn:#e0634a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hrow{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.hrow h1{font-size:21px;margin-right:auto;white-space:nowrap}
+#sync{font-size:12px;line-height:1.2;color:var(--quiet);max-width:46vw;text-align:right}
+main{max-width:760px;margin:0 auto;padding:16px}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer}
+.btn.on,.btn.pri{background:var(--acc);color:#1b140a;border-color:var(--acc);font-weight:700}
+.btn:focus-visible,.row:focus-visible,.hex:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:20px;display:flex;gap:8px;align-items:baseline}
+.card h2 .ct{margin-left:auto;font:500 13px "DM Sans",sans-serif;color:var(--quiet)}
+.sub{color:var(--quiet);font-size:14px;margin:4px 0 8px}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.lvl .big{grid-row:span 2;font:800 clamp(40px,11vw,56px)/1 Fraunces,serif;color:var(--acc)}
+.lvl b{font-size:18px}
+.bar{height:12px;border-radius:8px;background:var(--comb);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:8px;transition:width .6s}
+.fig{position:relative;margin:6px 0 4px}
+.hex{position:absolute;border:0;padding:0;cursor:pointer;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--comb);overflow:hidden}
+.hex .honey{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--acc2),var(--acc));transition:height .8s}
+.hex .lab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 7%;font-size:10.5px;line-height:1.1;font-weight:700;overflow-wrap:break-word}
+.hex .lab span:first-child{font-size:22px;margin-bottom:2px}
+.hex.sel{outline:none;filter:drop-shadow(0 0 0 var(--acc))}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.row:first-of-type{border-top:0}
+.tick{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--acc);display:grid;place-items:center;font-size:15px;margin-top:1px}
+.done .tick{background:var(--acc);color:#1b140a}
+.done .tx{color:var(--quiet);text-decoration:line-through}
+.tx{flex:1}
+.tx small{display:block;color:var(--quiet);font-size:13px;text-decoration:none}
+.xp{flex:none;font-size:12px;color:var(--quiet);white-space:nowrap;margin-top:4px}
+.ic{flex:none;border:0;background:none;font-size:18px;width:40px;height:40px;cursor:pointer;color:var(--quiet)}
+.ic.star{color:var(--acc)}
+.edit input.t,.edit textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input,.field{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips .btn{flex:none;border-radius:22px;white-space:nowrap}
+.habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hab{min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;padding:10px 12px;cursor:pointer}
+.hab.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.hab small{display:block;color:var(--quiet);font-size:13px}
+.jar{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.jar:first-of-type{border-top:0}
+.jar input{width:92px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);text-align:right;font-size:16px}
+.jar .bar{grid-column:1/-1;height:8px}
+.money{white-space:nowrap;color:var(--quiet);font-size:13px}
+.boss .tick{border-color:var(--warn)}.boss.done .tick{background:var(--warn);color:#fff}
+.link{display:block;padding:10px 4px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.link:first-of-type{border-top:0}
+.link b{color:var(--acc)}
+.link small{display:block;color:var(--quiet);font-size:13px;overflow-wrap:anywhere}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:150px;border:0;background:none;min-height:52px;border-radius:12px;font-size:12px;cursor:pointer;color:var(--quiet)}
+nav button span{display:block;font-size:21px}
+nav button.on{color:var(--ink);background:var(--comb);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast button{border:0;background:var(--acc);border-radius:10px;padding:6px 10px;font-weight:700;color:#1b140a;cursor:pointer}
+.zh{display:flex;gap:8px;align-items:baseline;font-size:17px;margin:16px 0 2px}.zh span{margin-left:auto;font:500 13px 'DM Sans',sans-serif;color:var(--quiet)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--comb);color:var(--quiet);margin-right:6px}
+.auth input{margin-top:8px}.auth .btn{margin-top:8px}
+.tl{border-left:3px solid var(--line);margin-left:12px;padding-left:4px}
+.note{font-size:13px;color:var(--quiet)}
+textarea.field{min-height:160px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hrow"><h1>Life Quest</h1><span id="sync">Loading…</span><button class="btn" id="undo" title="Undo">↶</button><button class="btn" id="edit">✏️</button></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast" role="status"></div>
+<script>
+{
+const CFG={"key": "life", "title": "Life Quest", "ranks": ["Egg", "Larva", "Pupa", "Nurse Bee", "Comb Builder", "Guard Bee", "Forager", "Scout", "Honey Maker", "Hive Keeper", "Swarm Leader", "Queen of the Hive"], "localMsg": "📱 Saved on this device", "combHint": "Each cell is a realm of your life, grouped into zones. Tap one to open its quests; it fills with honey as you finish them.", "jarHint": "Savings priority stack, top first. Type what's in each jar.", "syncNote": "Signed in, your data syncs between your phone and laptop through your private account. It also works offline.", "footer": "Not tax or legal advice — confirm entity and tax choices with a CPA/attorney."};
+const SEED={"v": 1, "updated": 0, "notes": "", "realms": [], "habits": [], "savings": [], "chapters": [], "bosses": [], "crossroads": [], "links": []};
+const LK='lq:'+CFG.key;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const wkey=(d=new Date())=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return 'W'+dkey(t)};
+const pkey=h=>h.freq==='month'?mkey:h.freq==='week'?wkey:dkey;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const fmt=n=>'$'+Math.round(+n||0).toLocaleString();
+const TABS=[['hive','🍯','Hive'],['quests','🗺️','Quests'],['journey','⚔️','Journey'],['links','🔗','Links'],['more','📓','More']];
+let S; try{S=JSON.parse(lsGet(LK))}catch(e){}
+if(!S||!S.realms)S=clone(SEED);
+const Z=()=>S.zones||CFG.zones||[],zm=id=>Z().find(z=>z.id===id);
+let priv=lsGet(LK+':priv')==='1',zsel=lsGet(LK+':zsel')||'all';
+const vis=o=>!(priv&&o&&(zm(o.z)||{}).private);const zvis=z=>!(priv&&z.private);
+let tab=lsGet(LK+':tab')||'hive',realm=lsGet(LK+':realm')||'all',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null;
+const hist=[];
+const SB_URL="https://tdahsfxcfsgalfqhsnal.supabase.co",SB_KEY="sb_publishable_ybHSIncwmDBn5nuUByG9vg_D194O2qo";
+let sb=null,user=null,authStep=lsGet('lq-auth-step')||'',authEmail=lsGet('lq-auth-email')||'',authMsg='';
+
+function xpOf(s){let x=0;s.realms.forEach(r=>r.quests.forEach(q=>{if(q.done)x+=q.xp||20}));
+  (s.bosses||[]).forEach(b=>{if(b.done)x+=50});(s.crossroads||[]).forEach(c=>{if(c.done)x+=30});
+  (s.chapters||[]).forEach(c=>{if(c.done)x+=150});(s.habits||[]).forEach(h=>{x+=5*Object.keys(h.log||{}).length});return x}
+function lvlOf(x){let n=0;while(50*(n+1)*(n+2)<=x)n++;const lo=50*n*(n+1),hi=50*(n+1)*(n+2);return{n:n+1,lo,hi,rank:CFG.ranks[Math.min(n,CFG.ranks.length-1)]}}
+function streak(h){const k=pkey(h),log=h.log||{};let d=new Date(),c=0;
+  const step=()=>{if(h.freq==='month')d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-(h.freq==='week'?7:1))};
+  if(!log[k(d)])step();while(log[k(d)]){c++;step()}return c}
+function rpct(r){const t=r.quests.length;return t?Math.round(100*r.quests.filter(q=>q.done).length/t):0}
+
+function status(t){$('sync').textContent=t}
+function persist(){lsSet(LK,JSON.stringify(S));if(ref){dirty=true;status('Saving…');clearTimeout(saveT);saveT=setTimeout(flush,900)}else status(CFG.localMsg)}
+async function flush(){if(writing||!ref)return;writing=true;let tries=0;
+  while(dirty&&ref){dirty=false;try{await ref.set(clone(S));status('☁️ Synced')}
+    catch(e){if(e&&e.code==='unavailable'&&tries++<1){dirty=true;await new Promise(r=>setTimeout(r,600+Math.random()*900));continue}
+      ref=null;status('📱 Saved on this device only');break}}
+  writing=false}
+function commit(fn,msg){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();const x0=xpOf(S),l0=lvlOf(x0).n;fn(S);S.updated=Date.now();persist();render();
+  const x1=xpOf(S),l1=lvlOf(x1).n;if(l1>l0)toast('🎉 Level '+l1+' — '+lvlOf(x1).rank+'!',true);else if(x1>x0)toast('+'+(x1-x0)+' XP 🍯',true);else if(msg)toast(msg,true)}
+function undo(){if(!hist.length){toast('Nothing to undo');return}S=JSON.parse(hist.pop());S.updated=Date.now();persist();render();toast('Undone')}
+function toast(m,u){const t=$('toast');t.innerHTML=esc(m)+(u&&hist.length?' <button data-a="undo">Undo</button>':'');t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+function find(c,i,r){if(c==='quests'){const R=S.realms.find(x=>x.id===r);return R&&R.quests.find(q=>q.id===i)}if(c==='realms')return S.realms.find(x=>x.id===i);return(S[c]||[]).find(x=>x.id===i)}
+function list(c,r){return c==='quests'?S.realms.find(x=>x.id===r).quests:(S[c]=S[c]||[])}
+
+function qrow(q,r,showRealm){const R=S.realms.find(x=>x.id===r);
+  if(editing)return `<div class="row edit"><input class="t" value="${esc(q.t)}" data-e="t" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Quest"><button class="ic" data-a="del" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Delete">🗑️</button></div>`;
+  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span><span class="xp">${q.xp||20} XP</span><button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Focus">${q.star?'★':'☆'}</button></div>`}
+function trow(c,it,cls){
+  if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(it.t)}" data-e="t" data-c="${c}" data-i="${it.id}">${'d' in it?`<input class="t" style="margin-top:6px" value="${esc(it.d)}" data-e="d" data-c="${c}" data-i="${it.id}">`:''}</span><button class="ic" data-a="del" data-c="${c}" data-i="${it.id}" aria-label="Delete">🗑️</button></div>`;
+  return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${(zm(it.z)||{}).private?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
+const addBox=(c,r,ph)=>`<form class="add" data-add="${c}" ${r?`data-r="${r}"`:''}><input placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="btn pri">Add</button></form>`;
+
+function vHive(){if(!S.realms.length)return acctCard();const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length;
+  const focus=S.realms.filter(vis).flatMap(r=>r.quests.filter(q=>q.star&&!q.done).map(q=>[q,r.id])).slice(0,6);
+  const sv=S.savings||[];
+  return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
+   <p class="note" style="margin-top:10px">${esc(CFG.combHint)}</p>${Z().filter(zvis).map(z=>{const rs=S.realms.filter(r=>r.z===z.id);if(!rs.length)return'';const q=rs.flatMap(r=>r.quests),d=q.filter(x=>x.done).length;
+   return `<h3 class="zh">${esc(z.icon+' '+z.name)}<span>${d}/${q.length}</span></h3><div class="fig comb" data-z="${z.id}"></div>`}).join('')}</section>
+  <section class="card"><h2>Today<span class="ct">${dkey()}</span></h2><p class="sub">5 XP a check. Keep the streak.</p><div class="habits">${(S.habits||[]).filter(vis).map(h=>{const on=!!(h.log||{})[pkey(h)()],s=streak(h);
+    return editing?`<div class="row edit"><input class="t" value="${esc(h.t)}" data-e="t" data-c="habits" data-i="${h.id}"><button class="ic" data-a="del" data-c="habits" data-i="${h.id}">🗑️</button></div>`:
+    `<button class="hab ${on?'on':''}" data-a="habit" data-i="${h.id}" aria-pressed="${on}">${esc(h.t)}<small>${h.freq==='month'?'this month':h.freq==='week'?'this week':'today'} · 🔥 ${s}</small></button>`}).join('')}</div>${editing?addBox('habits','','New daily habit'):''}</section>
+  <section class="card"><h2>Focus<span class="ct">★ from any realm</span></h2>${focus.length?focus.map(([q,r])=>qrow(q,r,true)).join(''):'<p class="sub">Star a quest (☆) to pin it here. Keep it to 3–6.</p>'}</section>
+  ${sv.length?`<section class="card"><h2>Honey jar<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+(+b.target||0),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(j.target)}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(+j.target||1))}%"></i></div></div>`).join('')}</section>`:''}`}
+function vQuests(){const inZ=S.realms.filter(vis).filter(r=>zsel==='all'||r.z===zsel),rs=realm==='all'?inZ:inZ.filter(r=>r.id===realm);
+  return `<div class="chips"><button class="btn ${zsel==='all'?'on':''}" data-a="zone" data-r="all">All zones</button>${Z().filter(zvis).map(z=>`<button class="btn ${zsel===z.id?'on':''}" data-a="zone" data-r="${z.id}">${esc(z.icon+' '+z.name)}</button>`).join('')}</div>
+  <div class="chips"><button class="btn ${realm==='all'?'on':''}" data-a="realm" data-r="all">All realms</button>${inZ.map(r=>`<button class="btn ${realm===r.id?'on':''}" data-a="realm" data-r="${r.id}">${esc(r.icon+' '+r.name)}</button>`).join('')}</div>
+  ${rs.map(r=>`<section class="card"><h2>${editing?`<input class="t" style="width:64px" value="${esc(r.icon)}" data-e="icon" data-c="realms" data-i="${r.id}"><input class="t" value="${esc(r.name)}" data-e="name" data-c="realms" data-i="${r.id}">`:esc(r.icon+' '+r.name)}<span class="ct">${r.quests.filter(q=>q.done).length}/${r.quests.length}</span></h2>
+   ${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>${r.quests.map(q=>qrow(q,r.id)).join('')}${addBox('quests',r.id,'New quest')}
+   ${editing?`<button class="btn" style="margin-top:10px" data-a="delrealm" data-i="${r.id}">Delete this realm</button>`:''}</section>`).join('')}
+  ${editing||realm==='all'?`<section class="card"><h2>New realm</h2>${addBox('realms','','e.g. 🎸 Guitar')}</section>`:''}`}
+function vJourney(){const tracks=[...new Set((S.chapters||[]).filter(vis).map(c=>c.z||'me'))];
+  return tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);
+   return `<section class="card"><h2>${esc((S.tracks||CFG.tracks||{})[t]||'Chapters')}<span class="ct">150 XP each</span></h2><p class="sub">Don't start a chapter until the last one's gate is met.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div></section>`}).join('')+`${editing?`<section class="card"><h2>New chapter</h2>${addBox('chapters','','New chapter')}</section>`:''}
+  <section class="card"><h2>Bosses<span class="ct">50 XP to beat</span></h2><p class="sub">Red flags. Tick one only when it's actually handled.</p>${(S.bosses||[]).filter(vis).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</section>
+  <section class="card"><h2>Crossroads<span class="ct">30 XP to decide</span></h2><p class="sub">Open decisions. Write your lean, tick when it's final.</p>${(S.crossroads||[]).filter(vis).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</section>`}
+function vLinks(){const g={};(S.links||[]).filter(vis).forEach(l=>(g[l.g]=g[l.g]||[]).push(l));
+  return Object.keys(g).map(k=>`<section class="card"><h2>${esc(k)}</h2>${g[k].map(l=>{const web=/^https:\/\//.test(l.u||'');
+    if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(l.t)}" data-e="t" data-c="links" data-i="${l.id}"><input class="t" style="margin-top:6px" value="${esc(l.u)}" data-e="u" data-c="links" data-i="${l.id}"></span><button class="ic" data-a="del" data-c="links" data-i="${l.id}">🗑️</button></div>`;
+    return web?`<a class="link" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)} ↗</b><small>${esc(l.d||l.u)}</small></a>`:`<div class="link"><b>${esc(l.t)}</b><small>${esc(l.d||'')}</small><small>${esc(l.u)}</small><button class="btn" style="margin-top:6px" data-a="copy" data-v="${esc(l.u)}">Copy path</button></div>`}).join('')}</section>`).join('')+
+  `<section class="card"><h2>Add a link</h2><form class="add" data-add="links" style="flex-direction:column"><input class="field" name="g" placeholder="Group (e.g. Hive World)"><input class="field" name="t" placeholder="Name"><input class="field" name="u" placeholder="https://… or a file path"><button class="btn pri">Add link</button></form></section>`}
+function vMore(){return acctCard()+`<section class="card"><h2>Private mode</h2><p class="sub">Hides your private zone on this device — for when someone's looking at your screen. Nothing is deleted.</p><button class="btn ${priv?'on':''}" data-a="priv">${priv?'🙈 Private mode is ON — tap to show everything':'👁️ Turn on private mode'}</button></section><section class="card"><h2>Notes</h2><textarea class="field" id="notes" placeholder="Brain dump. Saves as you type.">${esc(S.notes||'')}</textarea></section>
+  <section class="card"><h2>How to edit</h2><p>1. Tap anything to tick it. Tap ✏️ (top right) to rename, delete or add. ↶ undoes.</p><p>2. Bigger changes: tell Claude in your project chat — “${esc(CFG.title)}: add a realm for…”. Claude can read and change this app's saved data and republish it. The link never changes.</p><p>3. Once a month: Copy backup and paste it into a private note.</p><p class="note">${esc(CFG.syncNote)}</p></section>
+  <section class="card"><h2>Backup</h2><button class="btn pri" data-a="backup">Copy backup</button><p class="sub" style="margin-top:12px">Restore: paste a backup below, then tap Restore twice.</p><textarea class="field" id="restore" style="min-height:80px"></textarea><button class="btn" style="margin-top:8px" data-a="restore" id="rbtn">Restore</button></section>
+  <p class="note">${esc(CFG.footer)}</p>`}
+
+function layoutComb(){document.querySelectorAll('.comb').forEach(box=>{const z=zm(box.dataset.z)||{},rs=S.realms.filter(r=>r.z===box.dataset.z);const W=box.clientWidth,n=rs.length,cols=W>560?5:4,w=W/(cols+0.5),h=w*1.1547,rows=Math.ceil(n/cols);
+  box.style.height=((rows-1)*0.75*h+h)+'px';
+  box.innerHTML=rs.map((r,i)=>{const row=Math.floor(i/cols),c=i%cols,p=rpct(r);
+    return `<button class="hex" style="${z.acc?`--acc:${z.acc};--acc2:${z.acc2};`:''}width:${w-4}px;height:${h-4}px;left:${c*w+(row%2?w/2:0)+2}px;top:${row*0.75*h+2}px" data-a="open" data-r="${r.id}" aria-label="${esc(r.name)} ${p}% done"><span class="honey" style="height:${p}%"></span><span class="lab"><span>${esc(r.icon)}</span><span>${esc(r.name)}</span><span>${p}%</span></span></button>`}).join('')})}
+const ro=new ResizeObserver(()=>layoutComb());
+function render(){$('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}"><span>${i}</span>${l}</button>`).join('');
+  $('edit').classList.toggle('on',editing);$('edit').textContent=editing?'✅':'✏️';
+  $('app').innerHTML=({hive:vHive,quests:vQuests,journey:vJourney,links:vLinks,more:vMore}[tab]||vHive)();
+  ro.disconnect();const cs=document.querySelectorAll('.comb');if(cs.length){ro.observe($('app'));layoutComb()}
+  const nt=$('notes');if(nt)nt.oninput=()=>{S.notes=nt.value;S.updated=Date.now();persist()}}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=el.dataset.c,i=el.dataset.i,r=el.dataset.r;
+  if(a!=='restore'){const rb=$('rbtn');if(rb)rb.dataset.armed=''}
+  if(a==='star'){e.stopPropagation();commit(s=>{const q=find('quests',i,r);q.star=!q.star});return}
+  if(a==='tab'){tab=el.dataset.t;lsSet(LK+':tab',tab);render();scrollTo(0,0)}
+  else if(a==='zone'){zsel=r;realm='all';lsSet(LK+':zsel',r);lsSet(LK+':realm','all');render()}
+  else if(a==='priv'){priv=!priv;lsSet(LK+':priv',priv?'1':'0');if(priv&&(zm(zsel)||{}).private){zsel='all';realm='all'}render()}
+  else if(a==='open'){const R0=S.realms.find(x=>x.id===r);zsel=R0?R0.z:'all';lsSet(LK+':zsel',zsel);tab='quests';realm=r;lsSet(LK+':realm',r);lsSet(LK+':tab',tab);render();scrollTo(0,0)}
+  else if(a==='realm'){realm=r;lsSet(LK+':realm',r);render()}
+  else if(a==='toggle'){if(e.target.closest('input'))return;commit(s=>{const it=find(c,i,r);it.done=!it.done})}
+  else if(a==='habit')commit(s=>{const h=find('habits',i),k=pkey(h)();h.log=h.log||{};if(h.log[k])delete h.log[k];else h.log[k]=1});
+  else if(a==='del')commit(s=>{const L=list(c,r),x=L.findIndex(o=>o.id===i);if(x>-1)L.splice(x,1)},'Deleted');
+  else if(a==='delrealm')commit(s=>{s.realms=s.realms.filter(o=>o.id!==i);realm='all'},'Realm deleted');
+  else if(a==='undo')undo();
+  else if(a==='copy'||a==='backup'){const v=a==='copy'?el.dataset.v:JSON.stringify(S);
+    (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast(a==='copy'?'Path copied':'Backup copied — paste it in a private note')).catch(()=>{if(a==='backup'){const t=$('restore');t.value=v;t.select();toast('Select-all + copy the box below')}else toast(v)})}
+  else if(a==='restore'){let d;try{d=JSON.parse($('restore').value)}catch(x){toast('That backup isn\'t valid');return}if(!d||!Array.isArray(d.realms)){toast('That backup isn\'t valid');return}
+    if(el.dataset.armed!=='1'){el.dataset.armed='1';el.textContent='Tap again to replace everything';return}
+    commit(s=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,d)},'Restored')}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.row[data-a],.hex')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.e)return;const{c,i,r,e:f}=el.dataset;
+  commit(s=>{const it=find(c,i,r);if(!it)return;it[f]=f==='have'?(parseFloat(String(el.value).replace(/[$,]/g,''))||0):el.value})});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-add]');if(!f)return;e.preventDefault();const c=f.dataset.add,r=f.dataset.r;
+  if(c==='links'){const v=n=>f.querySelector(`[name=${n}]`).value.trim();if(!v('t')||!v('u'))return;commit(s=>{(s.links=s.links||[]).push({id:uid(),g:v('g')||'Saved',t:v('t'),u:v('u')})},'Link added');return}
+  const v=f.querySelector('input').value.trim();if(!v)return;
+  commit(s=>{if(c==='realms'){const m=v.match(/^(\S+)\s+(.+)$/),em=m&&/\p{Extended_Pictographic}/u.test(m[1]);const R={id:uid(),z:zsel!=='all'?zsel:'me',icon:em?m[1]:'⭐',name:em?m[2]:v,quests:[]};s.realms.push(R);realm=R.id}
+    else if(c==='quests')list('quests',r).push({id:uid(),t:v,xp:20});
+    else if(c==='habits')(s.habits=s.habits||[]).push({id:uid(),t:v,log:{}});
+    else (s[c]=s[c]||[]).push({id:uid(),t:v,d:''})})});
+$('edit').onclick=()=>{editing=!editing;render()};
+$('undo').onclick=undo;
+render();status('Connecting…');
+
+function acctCard(){
+  if(user)return `<section class="card"><h2>Account</h2><p class="sub">Signed in as ${esc(user.email||'')}. Syncs between your devices.</p><button class="btn" data-a="signout">Sign out (clears this device)</button></section>`;
+  if(!sb)return `<section class="card"><h2>Sign in</h2><p class="sub">Connecting… If this sticks, you're offline — anything you do is still saved on this device.</p></section>`;
+  if(authStep==='code')return `<section class="card auth"><h2>Check your email</h2><p class="sub">Type the code sent to ${esc(authEmail)}. Use the code, not the link.</p><form data-auth="verify"><input class="field" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" aria-label="Code"><button class="btn pri">Sign in</button></form><button class="btn" data-a="authback">Use a different email</button>${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}</section>`;
+  return `<section class="card auth"><h2>Sign in</h2><p class="sub">Use the same email you use for The Show Shack. Your quests load once you're in.</p><form data-auth="send"><input class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(authEmail)}"><button class="btn pri">Email me a code</button></form>${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}</section>`}
+function cloudRef(){return{set:async d=>{const{error}=await sb.from('lifequest_state').upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()});if(error)throw{code:/fetch|network/i.test(error.message||'')?'unavailable':'denied'}}}}
+async function pull(){if(!sb||!user)return;status('Syncing…');
+  const{data,error}=await sb.from('lifequest_state').select('data').eq('user_id',user.id).maybeSingle();
+  if(error){status('⚠️ Sync failed — saved on this device');return}
+  ref=cloudRef();
+  if(data&&data.data&&data.data.realms&&(data.data.updated||0)>=(S.updated||0)){if(!dirty&&!writing){S=data.data;lsSet(LK,JSON.stringify(S));render()}status('☁️ Synced')}
+  else if(S.realms.length){dirty=true;flush()}else status('☁️ Signed in')}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f||!sb)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;
+  const b=f.querySelector('button');b.disabled=true;authMsg='';
+  if(f.dataset.auth==='send'){const{error}=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    if(error)authMsg=/signups? not allowed|not found/i.test(error.message)?'That email doesn\'t have an account. Use your Show Shack email.':error.message;else{authEmail=v;authStep='code';lsSet('lq-auth-email',v);lsSet('lq-auth-step','code')}}
+  else{const{error}=await sb.auth.verifyOtp({email:authEmail,token:v.replace(/\s/g,''),type:'email'});if(error)authMsg='That code didn\'t work. Check it, or send a new one.';else{authStep='';lsSet('lq-auth-step','')}}
+  render()});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
+  if(el.dataset.a==='authback'){authStep='';authMsg='';lsSet('lq-auth-step','');render()}
+  else if(el.dataset.a==='signout'&&sb){await sb.auth.signOut();ref=null;S=clone(SEED);try{localStorage.removeItem(LK)}catch(x){}render();status('Signed out')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&!dirty&&!writing)pull()});
+(async()=>{try{await new Promise((res,rej)=>{if(window.supabase)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';t.onload=res;t.onerror=rej;document.head.appendChild(t)});
+  sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'lq-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const{data:{session}}=await sb.auth.getSession();user=session&&session.user;
+  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user,was=user&&user.id;user=u||null;if(user&&user.id!==was){authStep='';pull()}if(!user)ref=null;render()});
+  render();if(user)pull();else status('Sign in to sync')}catch(x){status('📱 Offline — saved on this device');render()}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
