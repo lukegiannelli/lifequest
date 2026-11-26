@@ -126,7 +126,7 @@ const vis=o=>!(priv&&o&&(zm(o.z)||{}).private);const zvis=z=>!(priv&&z.private);
 let tab=lsGet(LK+':tab')||'hive',realm=lsGet(LK+':realm')||'all',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null;
 const hist=[];
 const SB_URL="https://lhhaobweukaaontwnhub.supabase.co",SB_KEY="sb_publishable_z6MyOfx7zl34I3f8Vkypyw_KDI0HQI8";
-let sb=null,user=null,authStep=lsGet('lq-auth-step')||'',authEmail=lsGet('lq-auth-email')||'',authMsg='';
+let sb=null,user=null,authStep='',authEmail=lsGet('lq-auth-email')||'',authMsg='';
 
 function xpOf(s){let x=0;s.realms.forEach(r=>r.quests.forEach(q=>{if(q.done)x+=q.xp||20}));
   (s.bosses||[]).forEach(b=>{if(b.done)x+=50});(s.crossroads||[]).forEach(c=>{if(c.done)x+=30});
@@ -238,10 +238,14 @@ $('undo').onclick=undo;
 render();status('Connecting…');
 
 function acctCard(){
-  if(user)return `<section class="card"><h2>Account</h2><p class="sub">Signed in as ${esc(user.email||'')}. Syncs between your devices.</p><button class="btn" data-a="signout">Sign out (clears this device)</button></section>`;
+  if(user&&authStep!=='reset')return `<section class="card"><h2>Account</h2><p class="sub">Signed in as ${esc(user.email||'')}. Syncs between your devices.</p><button class="btn" data-a="signout">Sign out (clears this device)</button></section>`;
   if(!sb)return `<section class="card"><h2>Sign in</h2><p class="sub">Connecting… If this sticks, you're offline — anything you do is still saved on this device.</p></section>`;
-  if(authStep==='code')return `<section class="card auth"><h2>Check your email</h2><p class="sub">Type the code sent to ${esc(authEmail)}. Use the code, not the link.</p><form data-auth="verify"><input class="field" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" aria-label="Code"><button class="btn pri">Sign in</button></form><button class="btn" data-a="authback">Use a different email</button>${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}</section>`;
-  return `<section class="card auth"><h2>Sign in</h2><p class="sub">Your quests load once you're in. Type the code from the email (don't tap the link).</p><form data-auth="send"><input class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(authEmail)}"><button class="btn pri">Email me a code</button></form>${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}</section>`}
+  const msg=authMsg?`<p class="note">${esc(authMsg)}</p>`:'';
+  if(authStep==='reset')return `<section class="card auth"><h2>Set a new password</h2><form data-auth="newpw"><input class="field" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password"><button class="btn pri">Save password</button></form>${msg}</section>`;
+  const up=authStep==='signup';
+  return `<section class="card auth"><h2>${up?'Create your account':'Sign in'}</h2><p class="sub">${up?'First time only. You\'ll get one email — tap Confirm, then come back here and sign in.':'Your quests load once you\'re in.'}</p>
+   <form data-auth="${up?'signup':'signin'}"><input class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(authEmail)}"><input class="field" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Password${up?' (8+ characters)':''}" aria-label="Password"><button class="btn pri">${up?'Create account':'Sign in'}</button></form>
+   <button class="btn" data-a="${up?'authback':'tosignup'}">${up?'I already have an account':'First time? Create account'}</button>${up?'':' <button class="btn" data-a="forgot">Forgot password</button>'}${msg}</section>`}
 function cloudRef(){return{set:async d=>{const{error}=await sb.from('lifequest_state').upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()});if(error)throw{code:/fetch|network/i.test(error.message||'')?'unavailable':'denied'}}}}
 let claimed=false;
 async function pull(){if(!sb||!user)return;status('Syncing…');
@@ -251,20 +255,28 @@ async function pull(){if(!sb||!user)return;status('Syncing…');
   ref=cloudRef();
   if(data&&data.data&&data.data.realms&&(data.data.updated||0)>=(S.updated||0)){if(!dirty&&!writing){S=data.data;lsSet(LK,JSON.stringify(S));render()}status('☁️ Synced')}
   else if(S.realms.length){dirty=true;flush()}else status('☁️ Signed in')}
-document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f||!sb)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;
-  const b=f.querySelector('button');b.disabled=true;authMsg='';
-  if(f.dataset.auth==='send'){const{error}=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
-    if(error)authMsg=/rate|limit/i.test(error.message)?'Too many codes sent — wait a bit and try again.':error.message;else{authEmail=v;authStep='code';lsSet('lq-auth-email',v);lsSet('lq-auth-step','code')}}
-  else{const{error}=await sb.auth.verifyOtp({email:authEmail,token:v.replace(/\s/g,''),type:'email'});if(error)authMsg='That code didn\'t work. Check it, or send a new one.';else{authStep='';lsSet('lq-auth-step','')}}
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f||!sb)return;e.preventDefault();
+  const ins=f.querySelectorAll('input'),kind=f.dataset.auth;const b=f.querySelector('button');b.disabled=true;authMsg='';
+  if(kind==='newpw'){const pw=ins[0].value;if(pw.length<8){authMsg='Use at least 8 characters.';render();return}
+    const{error}=await sb.auth.updateUser({password:pw});if(error)authMsg=error.message;else{authStep='';authMsg='Password saved. You\'re signed in.'}render();return}
+  const em=ins[0].value.trim(),pw=ins[1].value;if(!em||!pw){b.disabled=false;return}authEmail=em;lsSet('lq-auth-email',em);
+  if(kind==='signup'){if(pw.length<8){authMsg='Use at least 8 characters.';render();return}
+    const{error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error)authMsg=error.message;else{authStep='';authMsg='Check your email and tap Confirm. Then come back here and sign in.'}}
+  else{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error)authMsg=/confirm/i.test(error.message)?'Confirm your email first (check your inbox), then sign in.':/invalid/i.test(error.message)?'Email or password didn\'t match.':error.message}
   render()});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;
-  if(el.dataset.a==='authback'){authStep='';authMsg='';lsSet('lq-auth-step','');render()}
+  if(el.dataset.a==='authback'){authStep='';authMsg='';render()}
+  else if(el.dataset.a==='tosignup'){authStep='signup';authMsg='';render()}
+  else if(el.dataset.a==='forgot'){const f=document.querySelector('form[data-auth=signin] input');const em=(f&&f.value.trim())||authEmail;if(!em){authMsg='Type your email first.';render();return}
+    const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authMsg=error?error.message:'Check your email for a reset link. It opens this app in your browser so you can set a new password.';render()}
   else if(el.dataset.a==='signout'&&sb){claimed=false;await sb.auth.signOut();ref=null;S=clone(SEED);try{localStorage.removeItem(LK)}catch(x){}render();status('Signed out')}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&!dirty&&!writing)pull()});
 (async()=>{try{await new Promise((res,rej)=>{if(window.supabase)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';t.onload=res;t.onerror=rej;document.head.appendChild(t)});
   sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'lq-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const{data:{session}}=await sb.auth.getSession();user=session&&session.user;
-  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user,was=user&&user.id;user=u||null;if(user&&user.id!==was){authStep='';pull()}if(!user)ref=null;render()});
+  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user,was=user&&user.id;user=u||null;if(ev==='PASSWORD_RECOVERY'){authStep='reset';tab='more'}if(user&&user.id!==was){if(authStep!=='reset')authStep='';pull()}if(!user)ref=null;render()});
   render();if(user)pull();else status('Sign in to sync')}catch(x){status('📱 Offline — saved on this device');render()}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
