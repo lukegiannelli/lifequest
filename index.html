@@ -52,6 +52,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .hex.sel{outline:none;filter:drop-shadow(0 0 0 var(--acc))}
 .row{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
 .row:first-of-type{border-top:0}
+.tq{display:flex;align-items:flex-start}.tq .row{flex:1}.today .row:first-of-type{border-top:0}details.card summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center}details.card summary::-webkit-details-marker{display:none}
 .tick{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--acc);display:grid;place-items:center;font-size:15px;margin-top:1px}
 .done .tick{background:var(--acc);color:#1b140a}
 .done .tx{color:var(--quiet);text-decoration:line-through}
@@ -160,16 +161,28 @@ function trow(c,it,cls){
   return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${(zm(it.z)||{}).private?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
 const addBox=(c,r,ph)=>`<form class="add" data-add="${c}" ${r?`data-r="${r}"`:''}><input placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="btn pri">Add</button></form>`;
 
+function todayList(){const d=dkey();if(S.today&&S.today.d===d)return S.today.q;const out=[];
+  S.realms.forEach(r=>r.quests.forEach(q=>{if(q.star&&!q.done&&out.length<3)out.push([r.id,q.id])}));
+  S.today={d,q:out};lsSet(LK,JSON.stringify(S));return out}
+function nextPick(skip){const has=([r,i])=>skip.some(([a,b])=>a===r&&b===i);
+  for(const r of S.realms.filter(vis))for(const q of r.quests)if(q.star&&!q.done&&!has([r.id,q.id]))return[r.id,q.id];
+  const pool=S.realms.filter(vis).filter(r=>!(zm(r.z)||{}).private).flatMap(r=>r.quests.filter(q=>!q.done&&!has([r.id,q.id])).map(q=>[r.id,q.id]));
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
 function vHive(){if(!S.realms.length)return acctCard();const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length;
-  const focus=S.realms.filter(vis).flatMap(r=>r.quests.filter(q=>q.star&&!q.done).map(q=>[q,r.id])).slice(0,6);
+  const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q,r])=>q&&vis(S.realms.find(x=>x.id===r)));
+  const inToday=(r,i)=>tl.some(([a,b])=>a===r&&b===i);
+  const focus=S.realms.filter(vis).flatMap(r=>r.quests.filter(q=>q.star&&!q.done&&!inToday(r.id,q.id)).map(q=>[q,r.id]));
   const sv=S.savings||[];
-  return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
-   <p class="note" style="margin-top:10px">${esc(CFG.combHint)}</p>${Z().filter(zvis).map(z=>{const rs=S.realms.filter(r=>r.z===z.id);if(!rs.length)return'';const q=rs.flatMap(r=>r.quests),d=q.filter(x=>x.done).length;
-   return `<h3 class="zh">${esc(z.icon+' '+z.name)}<span>${d}/${q.length}</span></h3><div class="fig comb" data-z="${z.id}"></div>`}).join('')}</section>
-  <section class="card"><h2>Today<span class="ct">${dkey()}</span></h2><p class="sub">5 XP a check. Keep the streak.</p><div class="habits">${(S.habits||[]).filter(vis).map(h=>{const on=!!(h.log||{})[pkey(h)()],s=streak(h);
+  return `<section class="card today"><h2>Today's 3<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2><p class="sub">Just these. Everything else can wait.</p>
+   ${tq.map(([q,r,n])=>`<div class="tq">${qrow(q,r,true)}${!q.done&&!editing?`<button class="ic" data-a="swap" data-n="${n}" aria-label="Swap for another quest">↻</button>`:''}</div>`).join('')}
+   ${tl.length<3?`<button class="btn" data-a="fill" style="margin-top:8px">🎲 ${tl.length?'Add one':'Pick 3 for me'}</button>`:''}</section>
+  <section class="card"><h2>Habits<span class="ct">${dkey()}</span></h2><p class="sub">5 XP a check. Keep the streak.</p><div class="habits">${(S.habits||[]).filter(vis).map(h=>{const on=!!(h.log||{})[pkey(h)()],s=streak(h);
     return editing?`<div class="row edit"><input class="t" value="${esc(h.t)}" data-e="t" data-c="habits" data-i="${h.id}"><button class="ic" data-a="del" data-c="habits" data-i="${h.id}">🗑️</button></div>`:
     `<button class="hab ${on?'on':''}" data-a="habit" data-i="${h.id}" aria-pressed="${on}">${esc(h.t)}<small>${h.freq==='month'?'this month':h.freq==='week'?'this week':'today'} · 🔥 ${s}</small></button>`}).join('')}</div>${editing?addBox('habits','','New daily habit'):''}</section>
-  <section class="card"><h2>Focus<span class="ct">★ from any realm</span></h2>${focus.length?focus.map(([q,r])=>qrow(q,r,true)).join(''):'<p class="sub">Star a quest (☆) to pin it here. Keep it to 3–6.</p>'}</section>
+  <section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
+   <p class="note" style="margin-top:10px">${esc(CFG.combHint)}</p>${Z().filter(zvis).map(z=>{const rs=S.realms.filter(r=>r.z===z.id);if(!rs.length)return'';const q=rs.flatMap(r=>r.quests),d=q.filter(x=>x.done).length;
+   return `<h3 class="zh">${esc(z.icon+' '+z.name)}<span>${d}/${q.length}</span></h3><div class="fig comb" data-z="${z.id}"></div>`}).join('')}</section>
+  <details class="card"><summary><h2 style="flex:1">Up next<span class="ct">★ ${focus.length}</span></h2></summary>${focus.length>6?`<p class="sub">${focus.length} starred is a lot. Unstar down to ~6 so ↻ swaps stay meaningful.</p>`:''}${focus.length?focus.map(([q,r])=>qrow(q,r,true)).join(''):'<p class="sub">Star a quest (☆) to line it up for Today.</p>'}</details>
   ${sv.length?`<section class="card"><h2>Honey jar<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+(+b.target||0),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(j.target)}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(+j.target||1))}%"></i></div></div>`).join('')}</section>`:''}`}
 function vQuests(){const inZ=S.realms.filter(vis).filter(r=>zsel==='all'||r.z===zsel),rs=realm==='all'?inZ:inZ.filter(r=>r.id===realm);
   return `<div class="chips"><button class="btn ${zsel==='all'?'on':''}" data-a="zone" data-r="all">All zones</button>${Z().filter(zvis).map(z=>`<button class="btn ${zsel===z.id?'on':''}" data-a="zone" data-r="${z.id}">${esc(z.icon+' '+z.name)}</button>`).join('')}</div>
@@ -206,6 +219,8 @@ function render(){$('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=el.dataset.c,i=el.dataset.i,r=el.dataset.r;
   if(a!=='restore'){const rb=$('rbtn');if(rb)rb.dataset.armed=''}
+  if(a==='swap'){const n=+el.dataset.n;commit(s=>{const q=todayList().slice(),p=nextPick(q);if(p)q[n]=p;s.today={d:dkey(),q}},'Swapped ↻');return}
+  if(a==='fill'){commit(s=>{const q=todayList().slice();while(q.length<3){const p=nextPick(q);if(!p)break;q.push(p)}s.today={d:dkey(),q}},'Picked 🎲');return}
   if(a==='star'){e.stopPropagation();commit(s=>{const q=find('quests',i,r);q.star=!q.star});return}
   if(a==='tab'){tab=el.dataset.t;lsSet(LK+':tab',tab);render();scrollTo(0,0)}
   else if(a==='zone'){zsel=r;realm='all';lsSet(LK+':zsel',r);lsSet(LK+':realm','all');render()}

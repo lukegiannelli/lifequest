@@ -1,0 +1,79 @@
+# 📱 Life Quest × iPhone
+
+Two Shortcuts plus a one-time calendar setup. About 15 minutes total.
+
+The phone talks to a private endpoint (`supabase/functions/lq`). The endpoint can only:
+read today's 3 + open habits, check off a habit, or finish one of today's 3.
+**🌸 Private zones are left out** unless you add `&p=1`, so the lock screen stays safe.
+
+Endpoint: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq`
+
+---
+
+## 0 · Set your token (once)
+
+1. Make a long random password (Passwords app → ＋ → copy the suggested one). Save it there as "Life Quest token".
+2. Supabase dashboard → **Life Quest** project → **Edge Functions → Secrets** → add `LQ_TOKEN` = that password.
+3. Until this is set, every request returns 🔒. To rotate the token, change the secret and update both Shortcuts.
+
+## 1 · Calendars: Apple = life, Google = work
+
+1. **Settings → Apps → Calendar → Calendar Accounts → Add Account → Google.** Turn on **Calendars** only.
+2. **Settings → Apps → Calendar → Default Calendar → iCloud** (name it "Personal").
+3. In the Calendar app, rename the Google one to **Work** and give it a different color.
+4. ⚠️ Invites sent to your Gmail still land on the Google calendar. Give friends, doctors and ticket sites your iCloud email, or move those events by hand.
+
+The phone shows both calendars together, and the morning nudge reads both **on the phone**.
+Nothing personal leaves your device.
+
+## 2 · Shortcut: "Log habit" (one tap / Siri / Action button)
+
+New Shortcut → name it **Log habit**:
+
+1. **List**: `sleep`, `pushups`, `rest`, `cash`
+2. **Choose from List** (the List)
+3. **Get Contents of URL**
+   - URL: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq?a=habit&h=` + **Chosen Item**
+   - Method: GET · Headers: `x-lq-token` = your token
+4. **Show Notification**: Contents of URL
+
+Add it to your Home Screen, or set it as the Action button. "Hey Siri, log habit" works too.
+Any word from a habit's name works (`screenshots`, `payouts`, `money`…).
+
+## 3 · Automation: Morning nudge
+
+Shortcuts → **Automation → ＋ → Time of Day** → pick ~2 hrs after you usually wake → Daily → **Run Immediately**.
+
+1. **Get Contents of URL**
+   - URL: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq?a=today`
+   - Header `x-lq-token` = your token
+2. **Find Calendar Events** where **Start Date is today** · Sort by Start Date · Oldest First
+3. **Repeat with Each** (Calendar Events):
+   **Text** → `• ` + Repeat Item › Start Date (Format: Custom `h:mm a`) + ` ` + Repeat Item › Title
+4. **Combine Text** (Repeat Results) with New Lines
+5. **Show Notification**: title `🍯 Life Quest`, body = Contents of URL + two new lines + `📅 ` + Combined Text
+
+It shows your 3 quests, the habits still open, and today's events from both calendars.
+
+Tip: duplicate it for the **evening window** (2–3 hrs before bed) as a "what's left" check.
+
+---
+
+## Later: when the Apple Watch arrives
+
+Add a second automation: **Sleep → Wake Up** →
+**Find Health Samples** (Sleep Analysis · Asleep · last 1 day) → **Calculate Statistics** (Sum of Duration) →
+**If** ≥ 7 hours → Get Contents of URL `…?a=habit&h=sleep`.
+That makes 😴 log itself. Pushups stay a tap, since no wearable reliably counts them.
+
+## Endpoint reference
+
+| Call | Does |
+|---|---|
+| `?a=today` | Today's 3 + open habits (plain text) |
+| `?a=habit&h=push` | Check the habit whose name contains "push". Never un-checks. |
+| `?a=done&n=1` | Finish quest #1 of today's 3 |
+| `&p=1` | Include private zones |
+
+If the app is open and mid-save on another device at the same moment, that save can overwrite a Shortcut check.
+Reopening the app pulls the latest first, so in practice this only happens on simultaneous edits.

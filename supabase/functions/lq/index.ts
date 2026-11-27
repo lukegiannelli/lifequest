@@ -1,0 +1,112 @@
+// Life Quest phone endpoint, used by iOS Shortcuts.
+// Deployed as the `lq` edge function (verify_jwt off; it checks its own token).
+//
+// Every request needs the LQ_TOKEN secret, sent as the `x-lq-token` header
+// (or `?t=` in the URL). Plain-text replies, so Shortcuts can show them as-is.
+//
+//   ?a=today          today's 3 quests + habits still open (for the morning nudge)
+//   ?a=habit&h=push   check off the habit whose name contains "push" (never un-checks)
+//   ?a=done&n=1       finish quest #1 of today's 3
+//   &p=1              include private zones (left out by default: lock-screen safe)
+//
+// It can't read or return anything else in the app.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const OWNER = "4640f402-1441-4d7b-afe0-76961ef6cac8";
+const TZ = "America/Los_Angeles";
+const TOKEN = Deno.env.get("LQ_TOKEN") ?? "";
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+const pad = (n: number) => String(n).padStart(2, "0");
+// Today's date in Pacific time, as a plain UTC date for arithmetic.
+function laToday(): Date {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]),
+  );
+  return new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
+}
+const dkey = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const mkey = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
+const wkey = (d: Date) => "W" + dkey(new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5));
+const pkey = (h: any, d: Date) => (h.freq === "month" ? mkey(d) : h.freq === "week" ? wkey(d) : dkey(d));
+
+function safeEq(a: string, b: string) {
+  if (!a || a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const reply = (body: string, status = 200) =>
+  new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
+
+// Same rule as the app: keep today's list if it was set today, else the first 3 starred, unfinished quests.
+function todayList(S: any, today: string): [string, string][] {
+  if (S.today && S.today.d === today) return S.today.q;
+  const out: [string, string][] = [];
+  for (const r of S.realms || []) for (const q of r.quests || []) if (q.star && !q.done && out.length < 3) out.push([r.id, q.id]);
+  S.today = { d: today, q: out };
+  return out;
+}
+
+Deno.serve(async (req) => {
+  const u = new URL(req.url);
+  let body: Record<string, string> = {};
+  if (req.method === "POST") { try { body = await req.json(); } catch { /* query params only */ } }
+  const get = (k: string) => String(body[k] ?? u.searchParams.get(k) ?? "");
+  if (!TOKEN || !safeEq(req.headers.get("x-lq-token") ?? get("t"), TOKEN)) return reply("🔒 Wrong or missing token", 401);
+
+  const { data: row, error } = await db.from("lifequest_state").select("data").eq("user_id", OWNER).maybeSingle();
+  if (error || !row?.data) return reply("⚠️ Couldn't load Life Quest", 500);
+  const S = row.data, d = laToday(), today = dkey(d), a = get("a") || "today", showPriv = get("p") === "1";
+  const priv = new Set((S.zones || []).filter((z: any) => z.private).map((z: any) => z.id));
+  const shown = (o: any) => showPriv || !priv.has(o?.z);
+  const save = async () => {
+    S.updated = Date.now();
+    const { error: e } = await db.from("lifequest_state")
+      .update({ data: S, updated_at: new Date().toISOString() }).eq("user_id", OWNER);
+    return !e;
+  };
+
+  if (a === "today") {
+    const had = S.today?.d === today;
+    const list = todayList(S, today);
+    if (!had) await save(); // pin today's 3 so the app shows the same ones
+    const lines = list.map(([rid, qid], i) => {
+      const r = (S.realms || []).find((x: any) => x.id === rid), q = r?.quests?.find((x: any) => x.id === qid);
+      if (!q || !shown(r)) return null;
+      return `${q.done ? "✅" : `${i + 1}.`} ${q.t}`;
+    }).filter(Boolean);
+    const open = (S.habits || []).filter((h: any) => shown(h) && !(h.log || {})[pkey(h, d)]).map((h: any) => h.t);
+    return reply([
+      lines.length ? "🍯 Today's 3\n" + lines.join("\n") : "🍯 No quests picked — star 3 in Life Quest",
+      open.length ? "\n⏳ Habits: " + open.join(" · ") : "\n🔥 All habits done",
+    ].join("\n"));
+  }
+
+  if (a === "habit") {
+    const want = plain(get("h"));
+    if (!want) return reply("Say which habit, e.g. h=pushups", 400);
+    const h = (S.habits || []).find((x: any) => plain(x.t).includes(want));
+    if (!h) return reply(`No habit matching “${get("h")}”`, 404);
+    const k = pkey(h, d);
+    h.log = h.log || {};
+    if (h.log[k]) return reply(`Already done: ${h.t} ✅`);
+    h.log[k] = 1;
+    return (await save()) ? reply(`+5 XP 🍯 ${h.t}`) : reply("⚠️ Couldn't save", 500);
+  }
+
+  if (a === "done") {
+    const list = todayList(S, today), n = parseInt(get("n"), 10);
+    const pick = list[n - 1];
+    if (!pick) return reply(`No quest #${get("n")} today`, 404);
+    const q = (S.realms || []).find((x: any) => x.id === pick[0])?.quests?.find((x: any) => x.id === pick[1]);
+    if (!q) return reply("That quest was deleted", 404);
+    if (q.done) return reply(`Already done: ${q.t} ✅`);
+    q.done = true;
+    return (await save()) ? reply(`+${q.xp || 20} XP 🍯 ${q.t}`) : reply("⚠️ Couldn't save", 500);
+  }
+
+  return reply("Unknown action. Use a=today, a=habit, or a=done", 400);
+});
