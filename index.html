@@ -120,6 +120,39 @@ body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .fold{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-weight:600;color:var(--ink)}
 .fold .ct{font-weight:500}
+
+/* ---- Skills look: angled outer menu, chunky tiles, glowing trees ---- */
+nav{background:#16130e;border-top:0;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{transform:skewX(-14deg);border-radius:3px;background:#2a241b;color:#cfc4b0;font:800 13px/1 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-style:italic;min-height:50px;transition:transform .12s}
+nav button>*{display:block;transform:skewX(14deg)}nav button span{font-size:16px;margin-bottom:4px;font-style:normal}
+nav button.on{background:var(--acc);color:#16130e;box-shadow:4px 4px 0 var(--warn);transform:skewX(-14deg) translateY(-3px)}
+.slab{display:inline-block;margin:18px 0 10px;padding:6px 14px;background:#16130e;color:#fff;font:800 14px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-style:italic;transform:skewX(-12deg);box-shadow:4px 4px 0 var(--acc)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 12px 12px;min-height:132px;border:3px solid var(--tc);border-radius:10px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 5px 0 var(--tc);font:inherit;overflow:hidden;transition:transform .1s}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tc)}
+.tile .ti{font-size:34px;line-height:1}.tile b{font:900 16px/1.1 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
+.tile .tl{position:absolute;top:10px;right:-4px;background:var(--tc);color:#16130e;font:900 11px 'DM Sans',sans-serif;padding:3px 10px 3px 8px;transform:skewX(-14deg)}
+.tile .tm{font-size:12px;color:var(--quiet)}.tile .tb{margin-top:auto;width:100%;height:7px;border-radius:4px;background:var(--comb);overflow:hidden}.tile .tb i{display:block;height:100%;background:var(--tc)}
+.seg{display:flex;gap:8px;margin:0 0 12px}.seg button{flex:1;min-height:42px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:800 13px 'DM Sans',sans-serif;text-transform:uppercase;transform:skewX(-10deg);border-radius:3px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.tree{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:0 -16px 12px;padding-left:16px;padding-right:16px}
+.branch{flex:0 0 46%;min-width:150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:0;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:10px 8px 12px}
+.branch.bench{opacity:.6}
+.bh{text-align:center;margin-bottom:8px}.bh span{font-size:22px;display:block}.bh b{display:block;font:800 13px/1.15 'DM Sans',sans-serif;text-transform:uppercase}.bh small{color:var(--quiet);font-size:11px}
+.node{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 2px;cursor:pointer;color:var(--ink);font:inherit;width:100%}
+.node .gem{width:50px;height:50px;display:grid;place-items:center;font-size:22px;border-radius:12px;transform:rotate(45deg);border:3px solid var(--line);background:var(--comb)}
+.node .gem>span{transform:rotate(-45deg);line-height:1}
+.node .nl{font-size:11.5px;line-height:1.2;text-align:center;max-width:140px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.node.next .gem{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 30%,transparent),0 0 16px var(--tc);animation:glow 2.4s ease-in-out infinite}
+.node.next .nl{font-weight:700}.node.star .gem{border-color:var(--acc)}
+.node.later{opacity:.55}.node.lock{opacity:.35}.node.lock .gem{border-style:dashed}
+@keyframes glow{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 15%,transparent),0 0 6px var(--tc)}}
+@media (prefers-reduced-motion:reduce){.node.next .gem{animation:none}}
+.branch .link{display:block;width:3px;height:14px;background:var(--line);border-radius:2px}
+.dchip{font:700 11px 'DM Sans',sans-serif;color:var(--quiet);background:var(--comb);border:0;border-radius:20px;padding:5px 10px;margin:4px 0 8px;cursor:default}.dchip.more{cursor:pointer;margin-top:10px;color:var(--ink)}
+.hero{margin:0 0 14px;padding:16px 16px 14px;border-radius:12px;background:#16130e;color:#fff;border-left:8px solid var(--tc);box-shadow:5px 5px 0 var(--tc)}
+.hero .hk{margin:0;font:900 12px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-style:italic;color:var(--tc)}
+.hero h2{margin:6px 0 4px;font-size:20px;line-height:1.25;color:#fff}.hero .hs{margin:0 0 12px;color:#cfc4b0;font-size:13px}
+.hero .hb{display:flex;gap:8px;flex-wrap:wrap}.hero .btn{min-height:46px}.hero .btn:not(.pri){background:#2a241b;color:#fff;border-color:#3a3328}
 </style>
 </head>
 <body>
@@ -147,7 +180,7 @@ const pkey=h=>h.freq==='month'?mkey:h.freq==='week'?wkey:dkey;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const fmt=n=>'$'+Math.round(+n||0).toLocaleString();
-const TABS=[['now','🌅','Now'],['hive','🍯','Hive'],['journal','📓','Journal']];
+const TABS=[['now','▶','Today'],['hive','✦','Skills'],['journal','✎','Log']];
 let S; try{S=JSON.parse(lsGet(LK))}catch(e){}
 if(!S||!S.realms)S=clone(SEED);
 // Drop broken entries (null lists/quests/items) so one bad row can't blank whole screens.
@@ -156,7 +189,7 @@ function tidy(s){const ok=x=>x&&typeof x==='object'&&!Array.isArray(x);s.realms=
   ['habits','dates','crossroads','bosses','chapters','savings','links','wins','reviews','inbox','zones'].forEach(k=>{if(Array.isArray(s[k]))s[k]=s[k].filter(ok)});return s}
 tidy(S);
 const Z=()=>S.zones||CFG.zones||[],zm=id=>Z().find(z=>z.id===id);
-let tab=lsGet(LK+':tab2')||'now',cell=lsGet(LK+':cell')||'',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null,rvFeel='';
+let treeMode=lsGet(LK+':tmode')||'tree',tab=lsGet(LK+':tab2')||'now',cell=lsGet(LK+':cell')||'',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null,rvFeel='';
 if(!TABS.some(t=>t[0]===tab))tab='now';
 const hist=[];
 const SB_URL="https://lhhaobweukaaontwnhub.supabase.co",SB_KEY="sb_publishable_z6MyOfx7zl34I3f8Vkypyw_KDI0HQI8";
@@ -266,9 +299,10 @@ function habitsCard(){const hs=(S.habits||[]).filter(h=>!h.off),daily=hs.filter(
 function vNow(){if(!S.realms.length)return acctCard();
   const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q])=>q);
   const e=energy(),k=cap(),mins=tl.reduce((a,p)=>a+qmin(p),0),untimed=tq.filter(([q])=>!q.done&&!(+q.min)).length;
-  return energyCard()+`<section class="card today"><h2>Today's ${k}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2>
+  const hero=editing?null:tq.find(([q])=>!q.done),HR=hero&&find('realms',hero[1]);
+  return energyCard()+(hero?`<section class="hero" style="--tc:${tcol(HR.z)}"><p class="hk">▶ Next move</p><h2>${esc(hero[0].t)}</h2><p class="hs">${esc(HR.icon+' '+HR.name)}${hero[0].min?' · ⏱ '+fmin(+hero[0].min):''} · ${(hero[0].xp||20)*(HR.boost||1)} XP</p><div class="hb"><button class="btn pri" data-a="toggle" data-c="quests" data-r="${hero[1]}" data-i="${hero[0].id}">✓ Done</button>${!hero[0].done?`<button class="btn" data-a="swap" data-n="${hero[2]}">↻ Something else</button>`:''}</div></section>`:'')+`<section class="card today"><h2>${hero?'Also today':`Today's ${k}`}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2>
    <p class="sub">${winLine()}</p>${e?`<p class="note">${ENERGY[e][0]} ${ENERGY[e][1]} · <button class="lnk" data-a="reenergy">change</button></p>`:''}
-   ${tq.map(([q,r,n])=>`<div class="tq">${qrow(q,r,true)}${!q.done&&!editing?`<button class="ic" data-a="swap" data-n="${n}" aria-label="Swap for another quest">↻</button>`:''}</div>`).join('')}
+   ${tq.filter(t=>t!==hero).map(([q,r,n])=>`<div class="tq">${qrow(q,r,true)}${!q.done&&!editing?`<button class="ic" data-a="swap" data-n="${n}" aria-label="Swap for another quest">↻</button>`:''}</div>`).join('')}
    ${tl.length<k?`<button class="btn" data-a="fill" style="margin-top:8px">🎲 ${tl.length?'Add one':`Pick ${k} for me`}</button>`:''}
    ${mins||untimed?`<p class="note" style="margin-top:8px">⏱ ~${fmin(mins)} left${untimed?` + ${untimed} untimed`:''} · window holds ${fmin(win())}</p>${mins>win()?'<div class="warnbox">That\'s more than one window. Swap ↻ something smaller.</div>':''}`:''}
    ${e==='r'?restRow():''}</section>`+soonCard()+habitsCard()}
@@ -309,14 +343,14 @@ function realmCard(r){const head=`<h2>${editing?`<input class="t" style="width:6
   return `<section class="card">${head}${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}${(()=>{const p=priceSum(open);return p&&p.n>=5?`<p class="note">🛒 ${fmtRange(p)} left on ${p.n} priced items</p>`:''})()}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>
    ${isPath(r)?pathView(r):listBody(r,open)+(done.length?doneFold(done,r):'')}
    ${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
-   <div style="display:flex;align-items:center">${isPath(r)&&stepOf(r)>-1?`<button class="elink" style="margin:10px auto 0 0" data-a="sleep" data-i="${r.id}">💤 Put to sleep</button>`:''}${E}</div></section>`}
+   <div style="display:flex;align-items:center">${isPath(r)&&stepOf(r)>-1?`<button class="elink" style="margin:10px auto 0 0" data-a="sleep" data-i="${r.id}">🪑 Bench it</button>`:''}${E}</div></section>`}
 function zstats(z){const q=S.realms.filter(r=>r.z===z).flatMap(r=>r.quests),d=q.filter(x=>x.done).length;return{d,t:q.length,p:q.length?Math.round(100*d/q.length):0}}
 function vCell(id){const z=zm(id);if(!z){cell='';return vHive()}
   const rs=S.realms.filter(r=>r.z===id),foc=rs.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1),lists=rs.filter(r=>!isPath(r)),sleep=rs.filter(r=>isPath(r)&&!(r.focus&&stepOf(r)>-1)),st=zstats(id);
-  return `<button class="btn" data-a="cell" data-r="">← Hive</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 14px"><i style="width:${st.p}%"></i></div>
-   ${editing?(id==='money'?budgetCard():'')+rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
+  return `<button class="btn" data-a="cell" data-r="">← All trees</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">LV ${tlvl(st.d)} · ${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 10px"><i style="width:${st.p}%"></i></div>${editing?'':`<div class="seg"><button class="${treeMode!=='list'?'on':''}" data-a="tmode" data-v="tree">🌳 Tree</button><button class="${treeMode==='list'?'on':''}" data-a="tmode" data-v="list">📋 List + edit</button></div>`}
+   ${!editing&&treeMode!=='list'?vTree(id)+(id==='money'?budgetCard()+jarCard():'')+eventCard(id):editing?(id==='money'?budgetCard():'')+rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
    (id==='money'?budgetCard()+jarCard():'')+foc.map(realmCard).join('')+eventCard(id)+lists.map(realmCard).join('')+
-   (sleep.length?`<section class="card"><h2>💤 Sleeping paths<span class="ct">${focusN()}/${FOCUS} in focus</span></h2><p class="sub">Only ${FOCUS} paths can be in focus at once. Wake one when another finishes or sleeps.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Wake</button>`:''}</div>`).join('')}</section>`:'')+
+   (sleep.length?`<section class="card"><h2>🪑 Paths on the bench<span class="ct">${focusN()}/${FOCUS} equipped</span></h2><p class="sub">Only ${FOCUS} paths can be equipped at once. Equip one when another finishes or goes to the bench.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Equip</button>`:''}</div>`).join('')}</section>`:'')+
    (rs.length?'':`<section class="card"><p class="sub">Nothing here yet.</p>${E}</section>`)}`}
 // ---------- Budget (Money cell) ----------
 const BSEC=[['income','💵 Income'],['bills','🧾 Bills'],['spend','🛒 Spending'],['save','🍯 Savings plan'],['yearly','📅 Yearly + every few months'],['debts','🪨 Debt']];
@@ -364,19 +398,45 @@ function jarCard(){const sv=S.savings||[];if(!sv.length)return '';
 function inboxCard(){const ib=S.inbox||[];if(!ib.length)return '';
   const opts=Z().map(z=>{const rs=S.realms.filter(r=>r.z===z.id);return rs.length?`<optgroup label="${esc(z.icon+' '+z.name)}">${rs.map(r=>`<option value="${r.id}">${esc(r.icon+' '+r.name)}</option>`).join('')}</optgroup>`:''}).join('');
   return `<section class="card"><h2>📥 To sort<span class="ct">${ib.length}</span></h2><p class="sub">Things you caught with ＋. Pick where each one lives.</p>${ib.map(it=>`<div class="row" style="cursor:default;flex-wrap:wrap"><span class="tx">${esc(it.t)}<small>${esc(it.d)}</small></span><button class="ic" data-a="ibdel" data-i="${it.id}" aria-label="Delete">🗑️</button><select class="field" style="min-height:40px;flex-basis:100%" data-mv="${it.id}" aria-label="Move to"><option value="">Move to…</option>${opts}</select></div>`).join('')}</section>`}
+const TCOL=['#f2b632','#e0634a','#4fb286','#5b8def','#b06ad9','#e88a3c','#3bb3c3','#d94f8c'];
+const tcol=id=>{const z=zm(id),k=Z().findIndex(x=>x.id===id);return (z&&z.acc)||TCOL[(k<0?0:k)%TCOL.length]};
+const tlvl=d=>Math.floor(d/5)+1;
 function vHive(){if(!S.realms.length)return acctCard();if(cell)return vCell(cell);
-  const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length,foc=S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1);
-  return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
-   <div class="fig comb" style="margin-top:14px"></div><p class="note">Each cell is a part of your life. It fills with honey as you finish things. Tap one to open it.</p></section>
+  const x=xpOf(S),L=lvlOf(x),foc=S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1);
+  return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1}</div></div></div></section>
+   <h2 class="slab">Pick a skill tree</h2>
+   <div class="tiles">${Z().map(z=>{const st=zstats(z.id),nx=S.realms.filter(r=>r.z===z.id).reduce((a,r)=>a+r.quests.filter(q=>q.star&&!q.done).length,0);
+     return `<button class="tile" style="--tc:${tcol(z.id)}" data-a="cell" data-r="${z.id}"><span class="ti">${esc(z.icon)}</span><b>${esc(z.name)}</b><span class="tl">LV ${tlvl(st.d)}</span><span class="tm">${st.d}/${st.t} skills${nx?` · ⭐ ${nx} next`:''}</span><span class="tb"><i style="width:${st.p}%"></i></span></button>`}).join('')}</div>
    ${inboxCard()}${shopCard()}
-   <section class="card"><h2>🎯 In focus<span class="ct">${foc.length}/${FOCUS}</span></h2><p class="sub">Your awake paths and their next step.</p>${foc.map(r=>{const q=r.quests[stepOf(r)];return qrow(q,r.id,true)}).join('')||'<p class="note">No paths awake. Open a cell and tap Wake on one.</p>'}</section>`}
-
+   <section class="card"><h2>🎯 Equipped paths<span class="ct">${foc.length}/${FOCUS}</span></h2><p class="sub">Step-by-step paths you're running now, and their next step.</p>${foc.map(r=>{const q=r.quests[stepOf(r)];return qrow(q,r.id,true)}).join('')||'<p class="note">None equipped. Open a tree and tap Equip on a path.</p>'}</section>`}
+// ---------- Skill tree ----------
+const emo=t=>{const m=String(t).match(/^(\p{Extended_Pictographic}️?)/u);return m?m[1]:''};
+const short=t=>{let x=String(t).replace(/^(\p{Extended_Pictographic}️?\s*)/u,'');const m=x.match(/^(.{1,30}?) · (.*)$/);if(m)x=m[2];x=x.split(/ — | \(|: /)[0];return x.length>34?x.slice(0,32)+'…':x};
+function branch(r){const path=isPath(r),aw=awake(r),st=stepOf(r),done=r.quests.filter(q=>q.done).length,open=r.quests.filter(q=>!q.done);
+  const vis=path?open.slice(0,4):[...open.filter(q=>q.star),...open.filter(q=>!q.star)].slice(0,6),more=open.length-vis.length;
+  const node=q=>{const k=r.quests.indexOf(q),lock=path&&(!aw||k!==st),next=!lock&&(path||q.star||open.indexOf(q)<3);
+    return `<button class="node ${lock?'lock':next?'next':'later'} ${q.star?'star':''}" data-a="node" data-r="${r.id}" data-i="${q.id}" aria-label="${esc(q.t)}"><span class="gem"><span>${lock?'🔒':esc(emo(q.t)||r.icon)}</span></span><span class="nl">${esc(short(q.t))}</span></button>`};
+  return `<div class="branch ${path&&!aw?'bench':''}"><div class="bh"><span>${esc(r.icon)}</span><b>${esc(r.name)}</b><small>${done}/${r.quests.length}${r.boost>1?' · 2× XP':''}</small></div>
+   ${done?`<div class="dchip">✓ ${done} learned</div>`:''}
+   ${path&&!aw?`<p class="note" style="text-align:center">On the bench</p><button class="btn" data-a="wake" data-i="${r.id}">Equip</button>`:''}
+   ${vis.map(node).join('<i class="link"></i>')}
+   ${more>0?`<button class="dchip more" data-a="tmode" data-v="list">+ ${more} more ${path?'locked':''}</button>`:''}
+   ${!open.length?'<div class="dchip">🏆 Mastered</div>':''}</div>`}
+function vTree(id){const rs=S.realms.filter(r=>r.z===id);if(!rs.length)return `<section class="card"><p class="sub">No branches yet. Switch to 📋 List to add one.</p></section>`;
+  const order=[...rs.filter(r=>!isPath(r)||awake(r)),...rs.filter(r=>isPath(r)&&!awake(r))];
+  return `<p class="note" style="margin:0 0 8px">Glowing = do next · dim = later · 🔒 = locked. Tap a skill to see it. Swipe sideways for more branches →</p><div class="tree" style="--tc:${tcol(id)}">${order.map(branch).join('')}</div>`}
+function nodeSheet(r,i){const R=find('realms',r),q=find('quests',i,r);if(!R||!q)return;const k=R.quests.indexOf(q),lock=isPath(R)&&(!awake(R)||k!==stepOf(R));
+  const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Skill"><p class="plab">${esc(R.icon+' '+R.name)}${isPath(R)?` · step ${k+1}/${R.quests.length}`:''}</p><h2 style="margin:4px 0 6px">${esc(q.t)}</h2>${q.note?`<p class="sub">${esc(q.note)}</p>`:''}
+   <p class="note">${(q.xp||20)*(R.boost||1)} XP${q.min?` · ⏱ ${fmin(+q.min)}`:''}${q.due?` · 📅 ${dshortQ(q.due)}`:''}</p>
+   ${lock?`<div class="warnbox">${awake(R)?'🔒 Finish the step before this one first.':'This path is on the bench. Equip it first.'}</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${lock?'':`<button class="btn pri" style="flex:1 1 140px" data-a="toggle" data-c="quests" data-r="${r}" data-i="${i}">${q.done?'↩︎ Not done':'✓ Learned it'}</button><button class="btn" data-a="star" data-r="${r}" data-i="${i}">${q.star?'★ Unstar':'☆ Next up'}</button>`}<button class="btn" data-a="wskip">Close</button></div></div>`;
+  sh.classList.add('show')}
 // ---------- Journal ----------
 function openDone(c,k,word,cls){const L=S[c]||[];if(editing)return L.map(x=>trow(c,x,cls)).join('');const o=L.filter(x=>!x.done),d=L.filter(x=>x.done);
   return (o.slice(0,5).map(x=>trow(c,x,cls)).join('')||`<p class="note">Nothing open. 🎉</p>`)+(o.length>5?fold(`${k}-more`,`+ ${o.length-5} more open — tap to see`,o.slice(5).map(x=>trow(c,x,cls)).join('')):'')+(d.length?fold(`${k}-done`,`✓ ${d.length} ${word} — tap to see`,d.map(x=>trow(c,x,cls)).join('')):'')}
 function vJournal(){const wk=wkey(),rv=(S.reviews||[]),done=rv.some(x=>x.w===wk),day=new Date().getDay(),due=!done&&(day===0||day===1);
   const tracks=[...new Set((S.chapters||[]).map(c=>c.z||'me'))];
-  return `${due?`<section class="card"><h2>🗓 Sunday review</h2><p class="sub">Pause. How did this week actually go?</p><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn ${rvFeel===f?'on':''}" data-a="rvfeel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="rvnote" style="min-height:90px" placeholder="What worked? What drained you? What's one change for next week?"></textarea><p class="note" style="margin-top:8px">Then check 🎯 In focus on the Hive tab: are those still your 3?</p><button class="btn pri" style="width:100%;margin-top:8px" data-a="rvsave">Save review (+20 XP)</button></section>`:''}
+  return `${due?`<section class="card"><h2>🗓 Sunday review</h2><p class="sub">Pause. How did this week actually go?</p><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn ${rvFeel===f?'on':''}" data-a="rvfeel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="rvnote" style="min-height:90px" placeholder="What worked? What drained you? What's one change for next week?"></textarea><p class="note" style="margin-top:8px">Then check 🎯 Equipped paths on the Skills tab: are those still your 3?</p><button class="btn pri" style="width:100%;margin-top:8px" data-a="rvsave">Save review (+20 XP)</button></section>`:''}
   <details class="card" data-k="wins"><summary><h2 style="flex:1">🏆 Wins<span class="ct">${(S.wins||[]).length}</span></h2></summary>${(S.wins||[]).slice().reverse().slice(0,30).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')||'<p class="note">Finish a big quest and you\'ll be asked how it went. It lands here.</p>'}</details>
   ${rv.length?`<details class="card" data-k="rv"><summary><h2 style="flex:1">🗓 Weekly reviews<span class="ct">${rv.length}</span></h2></summary>${rv.slice().reverse().map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🗓')}</span><span class="tx">Week of ${esc(w.w.slice(1))}<small>${esc(w.note||'')}</small></span></div>`).join('')}</details>`:''}
   ${datesCard()}
@@ -402,7 +462,7 @@ function settings(){const g={};(S.links||[]).forEach(l=>(g[l.g]=g[l.g]||[]).push
 function reflect(w){$('toast').classList.remove('show');const sh=$('sheet');sh.dataset.t=w.t;sh.dataset.feel='';
   sh.innerHTML=`<div class="card" role="dialog" aria-label="Reflect"><h2>🏆 Pause. Enjoy it.</h2><p class="sub">${esc(w.t)}</p><b>How did it actually go?</b><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn" data-a="feel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="wnote" style="min-height:90px" placeholder="What worked? What would you do differently?"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Skip</button><button class="btn pri" style="flex:1" data-a="wsave">Save to Wins (+10 XP)</button></div></div>`;
   sh.classList.add('show')}
-function capture(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Capture"><h2>＋ Catch it</h2><p class="sub">Don't sort it now. One thing per line. It waits in 📥 on the Hive tab.</p><textarea class="field" id="cap" style="min-height:110px" placeholder="Call the venue about Saturday…"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Cancel</button><button class="btn pri" style="flex:1" data-a="capsave">Save</button></div></div>`;
+function capture(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Capture"><h2>＋ Catch it</h2><p class="sub">Don't sort it now. One thing per line. It waits in 📥 on the Skills tab.</p><textarea class="field" id="cap" style="min-height:110px" placeholder="Call the venue about Saturday…"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Cancel</button><button class="btn pri" style="flex:1" data-a="capsave">Save</button></div></div>`;
   sh.classList.add('show');setTimeout(()=>{const c=$('cap');if(c)c.focus()},50)}
 
 // ---------- render ----------
@@ -422,10 +482,11 @@ function render(){$('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab==
 // ---------- events ----------
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=el.dataset.c,i=el.dataset.i,r=el.dataset.r;
   if(a!=='restore'){const rb=$('rbtn');if(rb)rb.dataset.armed=''}
+  if(el.closest('#sheet')&&(a==='toggle'||a==='star'))$('sheet').classList.remove('show');
   if(a==='editon'){editing=true;render();return}
   if(a==='editoff'){editing=false;render();return}
   if(a==='capture'){capture();return}
-  if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Caught. Sort it later on Hive.');return}
+  if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Caught. Sort it later on Skills.');return}
   if(a==='bpaid'){commit(s=>{const y=s.budget.yearly.find(x=>x.id===i);const d=new Date(y.due+'T00:00');d.setMonth(d.getMonth()+(+y.every||12));y.due=dkey(d)},'Paid ✓ Next one moved forward');return}
   if(a==='bdel'){commit(s=>{s.budget[r]=s.budget[r].filter(x=>x.id!==i)},'Deleted');return}
   if(a==='ibdel'){commit(s=>{s.inbox=(s.inbox||[]).filter(x=>x.id!==i)},'Deleted');return}
@@ -446,6 +507,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='wskipbg')return;
   if(a==='rvfeel'){rvFeel=el.dataset.v;document.querySelectorAll('[data-a=rvfeel]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='rvsave'){const note=($('rvnote')||{}).value||'';commit(s=>{(s.reviews=s.reviews||[]).push({w:wkey(),d:dkey(),feel:rvFeel,note})},'Week reviewed 🗓');rvFeel='';return}
+  if(a==='node'){nodeSheet(r,i);return}
+  if(a==='tmode'){treeMode=el.dataset.v;lsSet(LK+':tmode',treeMode);render();return}
   if(a==='tab'){tab=el.dataset.t;if(tab==='hive')cell='';lsSet(LK+':tab2',tab);lsSet(LK+':cell',cell);editing=false;render();scrollTo(0,0)}
   else if(a==='cell'){cell=r||'';lsSet(LK+':cell',cell);editing=false;render();scrollTo(0,0)}
   else if(a==='toggle'){if(e.target.closest('input'))return;let w=null;
