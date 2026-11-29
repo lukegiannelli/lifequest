@@ -110,11 +110,11 @@ Deno.serve(async (req) => {
     const list = todayList(S, today), n = parseInt(get("n"), 10);
     const pick = list[n - 1];
     if (!pick) return reply(`No quest #${get("n")} today`, 404);
-    const q = (S.realms || []).find((x: any) => x.id === pick[0])?.quests?.find((x: any) => x.id === pick[1]);
+    const r = (S.realms || []).find((x: any) => x.id === pick[0]), q = r?.quests?.find((x: any) => x.id === pick[1]);
     if (!q) return reply("That quest was deleted", 404);
     if (q.done) return reply(`Already done: ${q.t} ✅`);
     q.done = true;
-    return (await save()) ? reply(`+${q.xp || 20} XP 🍯 ${q.t}`) : reply("⚠️ Couldn't save", 500);
+    return (await save()) ? reply(`+${(q.xp || 20) * (r.boost || 1)} XP 🍯 ${q.t}`) : reply("⚠️ Couldn't save", 500);
   }
 
   if (a === "check") {
