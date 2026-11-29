@@ -7,6 +7,7 @@
 //   ?a=today          today's 3 quests + habits still open (for the morning nudge)
 //   ?a=habit&h=push   check off the habit whose name contains "push" (never un-checks)
 //   ?a=done&n=1       finish quest #1 of today's 3
+//   ?a=check&v=r      log today's energy: g (3 quests), y (2), r (1 + rest)
 //   &p=1              include private zones (left out by default: lock-screen safe)
 //
 // It can't read or return anything else in the app.
@@ -41,11 +42,17 @@ const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace
 const reply = (body: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
-// Same rule as the app: keep today's list if it was set today, else the first 3 starred, unfinished quests.
+const ENERGY: Record<string, [string, string, number]> = { g: ["🟢", "Good to go", 3], y: ["🟡", "Running late or wired", 2], r: ["🔴", "Anxious or fried", 1] };
+const cap = (S: any, today: string) => ENERGY[(S.checkin || {})[today]]?.[2] ?? 3;
+// A path realm only offers its first unfinished step.
+const avail = (r: any, q: any) => !r.path || (r.quests || []).findIndex((x: any) => !x.done) === (r.quests || []).indexOf(q);
+
+// Same rule as the app: keep today's list if it was set today, else the first starred, unfinished, unlocked quests (up to the energy cap).
 function todayList(S: any, today: string): [string, string][] {
   if (S.today && S.today.d === today) return S.today.q;
   const out: [string, string][] = [];
-  for (const r of S.realms || []) for (const q of r.quests || []) if (q.star && !q.done && out.length < 3) out.push([r.id, q.id]);
+  const k = cap(S, today);
+  for (const r of S.realms || []) for (const q of r.quests || []) if (q.star && !q.done && avail(r, q) && out.length < k) out.push([r.id, q.id]);
   S.today = { d: today, q: out };
   return out;
 }
@@ -79,8 +86,10 @@ Deno.serve(async (req) => {
       return `${q.done ? "✅" : `${i + 1}.`} ${q.t}`;
     }).filter(Boolean);
     const open = (S.habits || []).filter((h: any) => shown(h) && !(h.log || {})[pkey(h, d)]).map((h: any) => h.t);
+    const e = ENERGY[(S.checkin || {})[today]];
     return reply([
-      lines.length ? "🍯 Today's 3\n" + lines.join("\n") : "🍯 No quests picked — star 3 in Life Quest",
+      e ? `${e[0]} ${e[1]}` : "❔ No energy check-in yet",
+      lines.length ? `🍯 Today's ${cap(S, today)}\n` + lines.join("\n") : "🍯 No quests picked — star some in Life Quest",
       open.length ? "\n⏳ Habits: " + open.join(" · ") : "\n🔥 All habits done",
     ].join("\n"));
   }
@@ -108,5 +117,16 @@ Deno.serve(async (req) => {
     return (await save()) ? reply(`+${q.xp || 20} XP 🍯 ${q.t}`) : reply("⚠️ Couldn't save", 500);
   }
 
-  return reply("Unknown action. Use a=today, a=habit, or a=done", 400);
+  if (a === "check") {
+    const v = get("v").toLowerCase().slice(0, 1);
+    if (!ENERGY[v]) return reply("Use v=g, v=y or v=r", 400);
+    (S.checkin = S.checkin || {})[today] = v;
+    const find = ([rid, qid]: [string, string]) => (S.realms || []).find((x: any) => x.id === rid)?.quests?.find((x: any) => x.id === qid);
+    const list = todayList(S, today), undone = list.filter((p) => !find(p)?.done), done = list.filter((p) => find(p)?.done);
+    S.today = { d: today, q: [...undone, ...done].slice(0, ENERGY[v][2]) };
+    const msg = v === "r" ? "Go easy. One thing today, and rest counts 💛" : `${ENERGY[v][2]} quests today`;
+    return (await save()) ? reply(`+5 XP ${ENERGY[v][0]} ${msg}`) : reply("⚠️ Couldn't save", 500);
+  }
+
+  return reply("Unknown action. Use a=today, a=habit, a=done or a=check", 400);
 });

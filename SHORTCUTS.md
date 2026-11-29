@@ -59,6 +59,19 @@ Tip: duplicate it for the **evening window** (2–3 hrs before bed) as a "what's
 
 ---
 
+## 4 · Energy check-in (optional, one tap)
+
+Life Quest asks "How are you running?" each morning. 🟢 = 3 quests, 🟡 running late or wired = 2, 🔴 anxious or fried = 1 plus a rest quest.
+To answer from the lock screen, make a Shortcut **Energy**:
+
+1. **Choose from Menu**: 🟢 Good · 🟡 Late/wired · 🔴 Fried
+2. In each branch, **Get Contents of URL** `…/lq?a=check&v=g` (or `v=y`, `v=r`) · Header `x-lq-token` = your token
+3. **Show Notification**: Contents of URL
+
+Put it first in the morning nudge, so Today's list is already sized when it arrives.
+
+---
+
 ## Later: when the Apple Watch arrives
 
 Add a second automation: **Sleep → Wake Up** →
@@ -73,6 +86,7 @@ That makes 😴 log itself. Pushups stay a tap, since no wearable reliably count
 | `?a=today` | Today's 3 + open habits (plain text) |
 | `?a=habit&h=push` | Check the habit whose name contains "push". Never un-checks. |
 | `?a=done&n=1` | Finish quest #1 of today's 3 |
+| `?a=check&v=r` | Log today's energy (`g`/`y`/`r`). Shrinks Today's list to 3/2/1 |
 | `&p=1` | Include private zones |
 
 If the app is open and mid-save on another device at the same moment, that save can overwrite a Shortcut check.
