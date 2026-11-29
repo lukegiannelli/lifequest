@@ -1,7 +1,7 @@
 // Life Quest service worker. Only touches "lq-" caches (other apps share this origin).
 // App shell: served from cache instantly, refreshed in the background (the new version shows on the next open).
 // Fonts + the sign-in library: cached once. Data (Supabase) always goes to the network.
-const CACHE = "lq-v9";
+const CACHE = "lq-v10";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const STATIC = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
