@@ -30,10 +30,10 @@ Nothing personal leaves your device.
 
 New Shortcut → name it **Log habit**:
 
-1. **List**: `sleep`, `pushups`, `teeth`, `cash`
-2. **Choose from List** (the List)
-3. **Get Contents of URL**
-   - URL: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq?a=habit&h=` + **Chosen Item**
+1. **Get Contents of URL** `…/lq?a=habits` · Header `x-lq-token` = your token  (returns the habits still open, one per line)
+2. **Split Text** (Contents of URL) by **New Lines** → **Choose from List** (Split Text)
+3. **URL Encode** (Chosen Item) → **Get Contents of URL**
+   - URL: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq?a=habit&h=` + **URL Encoded Text**
    - Method: GET · Headers: `x-lq-token` = your token
 4. **Show Notification**: Contents of URL
 
@@ -95,6 +95,7 @@ That makes 😴 log itself. Pushups stay a tap, since no wearable reliably count
 | Call | Does |
 |---|---|
 | `?a=today` | Today's 3 + open habits (plain text) |
+| `?a=habits` | Habits still open, one per line (menu for Log habit) |
 | `?a=habit&h=push` | Check the habit whose name contains "push". Never un-checks. |
 | `?a=done&n=1` | Finish quest #1 of today's 3 |
 | `?a=wake` | Start today's 2-hr morning window (alarm automation) |

@@ -8,6 +8,7 @@
 //   ?a=habit&h=push   check off the habit whose name contains "push" (never un-checks)
 //   ?a=done&n=1       finish quest #1 of today's 3
 //   ?a=check&v=r      log today's energy: g (3 quests), y (2), r (1 + rest)
+//   ?a=habits         one line per habit still open (the Log habit Shortcut builds its menu from this)
 //   ?a=wake           start today's 2-hr morning window now (run it when the alarm is stopped)
 //   &p=1              include private zones (left out by default: lock-screen safe)
 //
@@ -102,6 +103,12 @@ Deno.serve(async (req) => {
     ].join("\n"));
   }
 
+  if (a === "habits") {
+    const open = (S.habits || []).filter((h: any) => !h.off && shown(h) && !hdone(h, pkey(h, d)))
+      .sort((x: any, y: any) => (x.freq ? 1 : 0) - (y.freq ? 1 : 0)).map((h: any) => h.t);
+    return reply(open.length ? open.join("\n") : "🔥 All habits done");
+  }
+
   if (a === "habit") {
     const want = plain(get("h"));
     if (!want) return reply("Say which habit, e.g. h=pushups", 400);
@@ -147,5 +154,5 @@ Deno.serve(async (req) => {
     return (await save()) ? reply(`☀️ Morning window open until ${t}. Hard stuff first.`) : reply("⚠️ Couldn't save", 500);
   }
 
-  return reply("Unknown action. Use a=today, a=habit, a=done, a=check or a=wake", 400);
+  return reply("Unknown action. Use a=today, a=habits, a=habit, a=done, a=check or a=wake", 400);
 });

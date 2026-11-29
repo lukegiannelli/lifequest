@@ -111,6 +111,9 @@ body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{
 .cellh{font-size:26px;display:flex;align-items:baseline;gap:8px;margin:14px 0 8px}.cellh .ct{margin-left:auto;font:500 13px 'DM Sans',sans-serif;color:var(--quiet)}
 .dots{display:flex;gap:6px;margin-top:6px}.dots i{font-style:normal;font-size:18px;opacity:.3;filter:grayscale(1)}.dots i.f{opacity:1;filter:none}
 .hab{font-size:15px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.mgrid div{background:var(--comb);border-radius:12px;padding:8px 10px}.mgrid small{display:block;color:var(--quiet);font-size:12px}.mgrid b{font-size:14px;line-height:1.25;display:block;overflow-wrap:anywhere}.pos{color:#3f9c5a}.neg{color:var(--warn)}
+.bsec{border-top:1px solid var(--line);padding:4px 0}.bsec summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;font-weight:700;list-style:none}.bsec summary::-webkit-details-marker{display:none}
+.brow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.brow>span:first-child{flex:1}.brow input{width:84px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);text-align:right;font-size:16px}.brow input.t{flex:1;width:auto;text-align:left}.brow input[type=date]{width:140px}.brow.ed{flex-wrap:wrap}.brow.ed input.t{flex-basis:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -231,7 +234,7 @@ function habitChip(h){const k=pkey(h)(),c=(h.log||{})[k]||0,n=h.steps||1,on=c>=n
 function habitsCard(){const hs=(S.habits||[]).filter(h=>!h.off),daily=hs.filter(h=>!h.freq),per=hs.filter(h=>h.freq),off=(S.habits||[]).filter(h=>h.off);
   const openPer=per.filter(h=>!hdone(h,pkey(h)()));
   return `<section class="card"><h2>Habits<span class="ct">5 XP each</span></h2><div class="habits">${daily.map(habitChip).join('')}</div>
-   ${per.length?(editing?`<p class="plab" style="color:var(--quiet)">Weekly + monthly</p><div class="habits">${per.map(habitChip).join('')}</div>`:`<details style="margin-top:10px"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">${openPer.length?`📅 ${openPer.length} weekly/monthly still open`:'📅 Weekly + monthly all done ✓'}</summary><div class="habits" style="margin-top:8px">${per.map(habitChip).join('')}</div></details>`):''}
+   ${per.length?(editing?`<p class="plab" style="color:var(--quiet)">Weekly + monthly</p><div class="habits">${per.map(habitChip).join('')}</div>`:`<details data-k="per" style="margin-top:10px"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">${openPer.length?`📅 ${openPer.length} weekly/monthly still open`:'📅 Weekly + monthly all done ✓'}</summary><div class="habits" style="margin-top:8px">${per.map(habitChip).join('')}</div></details>`):''}
    ${editing?addBox('habits','','New daily habit')+(off.length?`<p class="plab" style="color:var(--quiet)">Archived</p>${off.map(h=>`<div class="row"><span class="tx">${esc(h.t)}</span><button class="btn" data-a="hon" data-i="${h.id}">Bring back</button></div>`).join('')}`:''):E}</section>`}
 function vNow(){if(!S.realms.length)return acctCard();
   const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q])=>q);
@@ -250,7 +253,7 @@ function pathView(r){const n=stepOf(r),done=r.quests.filter(q=>q.done);
   const rest=r.quests.slice(n+1);
   return `${done.length?doneFold(done,r):''}<p class="plab">👉 Next step · ${n+1} of ${r.quests.length}</p><div class="pnext">${qrow(r.quests[n],r.id)}</div>
   ${rest.length?`<p class="plab" style="color:var(--quiet)">Coming up</p>${rest.slice(0,2).map(lk).join('')}${rest.length>2?`<p class="note">+ ${rest.length-2} more locked</p>`:''}`:''}`}
-const doneFold=(done,r)=>`<details><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✓ ${done.length} done — tap to see</summary>${done.map(q=>qrow(q,r.id)).join('')}</details>`;
+const doneFold=(done,r)=>`<details data-k="d-${r.id}"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✓ ${done.length} done — tap to see</summary>${done.map(q=>qrow(q,r.id)).join('')}</details>`;
 function realmCard(r){const head=`<h2>${editing?`<input class="t" style="width:64px" value="${esc(r.icon)}" data-e="icon" data-c="realms" data-i="${r.id}"><input class="t" value="${esc(r.name)}" data-e="name" data-c="realms" data-i="${r.id}">`:esc(r.icon+' '+r.name)}<span class="ct">${r.quests.filter(q=>q.done).length}/${r.quests.length}</span></h2>`;
   if(editing)return `<section class="card">${head}<input class="field" style="margin:8px 0" placeholder="Short description" value="${esc(r.blurb||'')}" data-e="blurb" data-c="realms" data-i="${r.id}">${r.quests.map(q=>qrow(q,r.id)).join('')}${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
    <div class="ed2"><button class="btn ${isPath(r)?'on':''}" data-a="rflag" data-v="path" data-i="${r.id}">🪜 Path</button><button class="btn ${r.boost>1?'on':''}" data-a="rflag" data-v="boost" data-i="${r.id}">❤️ 2× XP</button><button class="btn ${r.rest?'on':''}" data-a="rflag" data-v="rest" data-i="${r.id}">🛌 Rest</button></div>
@@ -265,10 +268,33 @@ function zstats(z){const q=S.realms.filter(r=>r.z===z).flatMap(r=>r.quests),d=q.
 function vCell(id){const z=zm(id);if(!z){cell='';return vHive()}
   const rs=S.realms.filter(r=>r.z===id),foc=rs.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1),lists=rs.filter(r=>!isPath(r)),sleep=rs.filter(r=>isPath(r)&&!(r.focus&&stepOf(r)>-1)),st=zstats(id);
   return `<button class="btn" data-a="cell" data-r="">← Hive</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 14px"><i style="width:${st.p}%"></i></div>
-   ${editing?rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
-   foc.map(realmCard).join('')+lists.map(realmCard).join('')+(id==='money'?jarCard():'')+
+   ${editing?(id==='money'?budgetCard():'')+rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
+   (id==='money'?budgetCard()+jarCard():'')+foc.map(realmCard).join('')+lists.map(realmCard).join('')+
    (sleep.length?`<section class="card"><h2>💤 Sleeping paths<span class="ct">${focusN()}/${FOCUS} in focus</span></h2><p class="sub">Only ${FOCUS} paths can be in focus at once. Wake one when another finishes or sleeps.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Wake</button>`:''}</div>`).join('')}</section>`:'')+
    (rs.length?'':`<section class="card"><p class="sub">Nothing here yet.</p>${E}</section>`)}`}
+// ---------- Budget (Money cell) ----------
+const BSEC=[['income','💵 Income'],['bills','🧾 Bills'],['spend','🛒 Spending'],['save','🍯 Savings plan'],['yearly','📅 Yearly + every few months'],['debts','🪨 Debt']];
+const bsum=(a,k)=>(a||[]).reduce((x,y)=>x+(+y[k||'amt']||0),0);
+const daysTo=iso=>Math.round((new Date(iso+'T00:00')-new Date(dkey()+'T00:00'))/864e5);
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+const fdate=iso=>new Date(iso+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:daysTo(iso)>300?'numeric':undefined});
+function dueIn(day){const t=new Date(),d=t.getDate(),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return day>=d?day-d:day+dim-d}
+function budgetCard(){const b=S.budget;if(!b)return '';
+  const inLo=bsum(b.income),inHi=(b.income||[]).reduce((x,y)=>x+(+(y.hi??y.amt)||0),0),out=bsum(b.bills)+bsum(b.spend)+bsum(b.save),yr=(b.yearly||[]).reduce((x,y)=>x+(+y.amt||0)/(+y.every||12),0);
+  const pd=(b.payday||[]).map(dueIn).sort((x,y)=>x-y)[0];
+  const nb=(b.bills||[]).filter(x=>x.day).map(x=>[x,dueIn(+x.day)]).sort((x,y)=>x[1]-y[1]).slice(0,2);
+  const soon=(b.yearly||[]).filter(y=>y.due&&daysTo(y.due)<=45).sort((x,y)=>x.due<y.due?-1:1);
+  const rng=(a,c)=>a===c?fmt(a):fmt(a)+'–<wbr>'+fmt(c);
+  const row=(sec,it)=>{const nm=editing?`<input class="t" value="${esc(it.t)}" data-b="${sec}" data-i="${it.id}" data-f="t" aria-label="Name">`:`<span>${esc(it.t)}${it.note||it.day||it.due||it.every?` <span class="money">${[it.day?'on the '+ord(+it.day):'',it.auto?'auto':'',it.due?(daysTo(it.due)<0?'⚠️ was due '+fdate(it.due):'due '+fdate(it.due)):'',it.every&&+it.every!==12?'every '+it.every+' mo':'',it.note||''].filter(Boolean).map(esc).join(' · ')}</span>`:''}</span>`;
+    const f=sec==='debts'?'left':'amt';
+    return `<div class="brow ${editing?'ed':''}">${nm}<input inputmode="decimal" value="${+it[f]||0}" data-b="${sec}" data-i="${it.id}" data-f="${f}" aria-label="${esc(it.t)} amount">${'hi' in it?`<input inputmode="decimal" value="${+it.hi||0}" data-b="${sec}" data-i="${it.id}" data-f="hi" aria-label="${esc(it.t)} high">`:''}${editing?`${sec==='bills'?`<input inputmode="numeric" placeholder="day" value="${it.day||''}" data-b="bills" data-i="${it.id}" data-f="day" aria-label="Day of month">`:''}${sec==='yearly'?`<input type="date" value="${esc(it.due||'')}" data-b="yearly" data-i="${it.id}" data-f="due" aria-label="Next due">`:''}<button class="ic" data-a="bdel" data-r="${sec}" data-i="${it.id}" aria-label="Delete">🗑️</button>`:''}</div>`};
+  const tot=sec=>sec==='income'?rng(inLo,inHi):sec==='debts'?fmt(bsum(b.debts,'left'))+' left':sec==='yearly'?'≈ '+fmt(yr)+'/mo':fmt(bsum(b[sec]));
+  return `<section class="card"><h2>💰 This month</h2>
+   <div class="mgrid"><div><small>In</small><b>${rng(inLo,inHi)}</b></div><div><small>Out</small><b>${fmt(out)}</b></div><div><small>Left</small><b class="${inLo-out<0?'neg':'pos'}">${rng(inLo-out,inHi-out)}</b></div></div>
+   <p class="note" style="margin-top:8px">${pd!=null?`💵 Payday ${pd===0?'<b>today</b>':'in '+pd+' day'+(pd>1?'s':'')}`:''}${nb.length?' · 🧾 Next: '+nb.map(([x,d])=>`${esc(x.t)} ${fmt(x.amt)} ${d===0?'<b>today</b>':'in '+d+'d'}`).join(', '):''}</p>
+   ${soon.length?`<div class="warnbox"><b>📅 Coming up or overdue</b>${soon.map(y=>`<div class="brow"><span>${esc(y.t)} <span class="money">${daysTo(y.due)<0?'was due '+fdate(y.due):'due '+fdate(y.due)}</span></span><span class="money">${fmt(y.amt)}</span><button class="btn" style="min-height:34px;padding:2px 10px" data-a="bpaid" data-i="${y.id}">Paid ✓</button></div>`).join('')}</div>`:''}
+   ${BSEC.map(([sec,l])=>`<details class="bsec" data-k="b-${sec}"><summary><span>${l}</span><span class="money">${tot(sec)}</span></summary>${(b[sec]||[]).map(it=>row(sec,it)).join('')}${editing?`<form class="add" data-badd="${sec}"><input placeholder="New ${esc(l.slice(3).toLowerCase())} item" aria-label="New item"><button class="btn pri">Add</button></form>`:''}</details>`).join('')}
+   <p class="note" style="margin-top:8px">Tap any amount to change it. Yearly costs aren't in "Out"; they're the ≈/mo you set aside.</p>${editing?'':E}</section>`}
 function jarCard(){const sv=S.savings||[];if(!sv.length)return '';
   return `<section class="card"><h2>🍯 Honey jars<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+(+b.target||0),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(j.target)}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(+j.target||1))}%"></i></div></div>`).join('')}</section>`}
 function inboxCard(){const ib=S.inbox||[];if(!ib.length)return '';
@@ -285,16 +311,16 @@ function vHive(){if(!S.realms.length)return acctCard();if(cell)return vCell(cell
 function vJournal(){const wk=wkey(),rv=(S.reviews||[]),done=rv.some(x=>x.w===wk),day=new Date().getDay(),due=!done&&(day===0||day===1);
   const tracks=[...new Set((S.chapters||[]).map(c=>c.z||'me'))];
   return `${due?`<section class="card"><h2>🗓 Sunday review</h2><p class="sub">Pause. How did this week actually go?</p><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn ${rvFeel===f?'on':''}" data-a="rvfeel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="rvnote" style="min-height:90px" placeholder="What worked? What drained you? What's one change for next week?"></textarea><p class="note" style="margin-top:8px">Then check 🎯 In focus on the Hive tab: are those still your 3?</p><button class="btn pri" style="width:100%;margin-top:8px" data-a="rvsave">Save review (+20 XP)</button></section>`:''}
-  <details class="card" ${(S.wins||[]).length?'open':''}><summary><h2 style="flex:1">🏆 Wins<span class="ct">${(S.wins||[]).length}</span></h2></summary>${(S.wins||[]).slice().reverse().slice(0,30).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')||'<p class="note">Finish a big quest and you\'ll be asked how it went. It lands here.</p>'}</details>
-  ${rv.length?`<details class="card"><summary><h2 style="flex:1">🗓 Weekly reviews<span class="ct">${rv.length}</span></h2></summary>${rv.slice().reverse().map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🗓')}</span><span class="tx">Week of ${esc(w.w.slice(1))}<small>${esc(w.note||'')}</small></span></div>`).join('')}</details>`:''}
-  <details class="card"><summary><h2 style="flex:1">🔀 Decisions<span class="ct">${(S.crossroads||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Write your lean. Tick when it's final. 30 XP.</p>${(S.crossroads||[]).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</details>
-  <details class="card"><summary><h2 style="flex:1">🚩 Red flags<span class="ct">${(S.bosses||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Tick one only when it's actually handled. 50 XP.</p>${(S.bosses||[]).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</details>
-  ${tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);return `<details class="card"><summary><h2 style="flex:1">📖 ${esc((S.tracks||{})[t]||'Chapters')}<span class="ct">${ch.filter(c=>c.done).length}/${ch.length}</span></h2></summary><p class="sub">Don't start a chapter until the last one's gate is met. 150 XP each.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div>${editing?addBox('chapters','','New chapter'):''}</details>`}).join('')}
+  <details class="card" data-k="wins"><summary><h2 style="flex:1">🏆 Wins<span class="ct">${(S.wins||[]).length}</span></h2></summary>${(S.wins||[]).slice().reverse().slice(0,30).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')||'<p class="note">Finish a big quest and you\'ll be asked how it went. It lands here.</p>'}</details>
+  ${rv.length?`<details class="card" data-k="rv"><summary><h2 style="flex:1">🗓 Weekly reviews<span class="ct">${rv.length}</span></h2></summary>${rv.slice().reverse().map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🗓')}</span><span class="tx">Week of ${esc(w.w.slice(1))}<small>${esc(w.note||'')}</small></span></div>`).join('')}</details>`:''}
+  <details class="card" data-k="dec"><summary><h2 style="flex:1">🔀 Decisions<span class="ct">${(S.crossroads||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Write your lean. Tick when it's final. 30 XP.</p>${(S.crossroads||[]).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</details>
+  <details class="card" data-k="red"><summary><h2 style="flex:1">🚩 Red flags<span class="ct">${(S.bosses||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Tick one only when it's actually handled. 50 XP.</p>${(S.bosses||[]).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</details>
+  ${tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);return `<details class="card" data-k="ch-${t}"><summary><h2 style="flex:1">📖 ${esc((S.tracks||{})[t]||'Chapters')}<span class="ct">${ch.filter(c=>c.done).length}/${ch.length}</span></h2></summary><p class="sub">Don't start a chapter until the last one's gate is met. 150 XP each.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div>${editing?addBox('chapters','','New chapter'):''}</details>`}).join('')}
   <section class="card"><p class="sub">Rename or delete decisions, red flags and chapters.</p>${E}</section>
   ${settings()}`}
 function settings(){const g={};(S.links||[]).forEach(l=>(g[l.g]=g[l.g]||[]).push(l));const[e0,e1]=eve();
   const hours=(sel)=>Array.from({length:24},(_,h)=>h*60).concat([1440]).map(m=>`<option value="${m}" ${m===sel?'selected':''}>${hm(m)}</option>`).join('');
-  return `<details class="card" ${authStep?'open':''}><summary><h2 style="flex:1">⚙️ Settings, notes + backup</h2></summary>
+  return `<details class="card" data-k="set" ${authStep?'open':''}><summary><h2 style="flex:1">⚙️ Settings, notes + backup</h2></summary>
    ${acctCard()}
    <h3 class="zh">⏱ Windows</h3><p class="sub">How many minutes of quests fit in one window.</p><input class="field" id="win" inputmode="numeric" value="${win()}" aria-label="Minutes per window">
    <p class="sub" style="margin-top:10px">🌙 Evening window</p><div style="display:flex;gap:8px"><select class="field" id="eve0" aria-label="Evening starts">${hours(e0)}</select><select class="field" id="eve1" aria-label="Evening ends">${hours(e1)}</select></div>
@@ -320,7 +346,9 @@ function layoutComb(){document.querySelectorAll('.comb').forEach(box=>{const zs=
 const ro=new ResizeObserver(()=>layoutComb());
 function render(){$('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}"><span>${i}</span>${l}</button>`).join('');
   $('donebar').classList.toggle('show',editing);document.body.classList.toggle('ed',editing);$('fab').style.display=editing||!S.realms.length?'none':'';
+  const keep=new Set([...document.querySelectorAll('#app details[data-k]')].filter(d=>d.open).map(d=>d.dataset.k));
   $('app').innerHTML=({now:vNow,hive:vHive,journal:vJournal}[tab]||vNow)();
+  document.querySelectorAll('#app details[data-k]').forEach(d=>{if(keep.has(d.dataset.k))d.open=true});
   ro.disconnect();if(document.querySelector('.comb')){ro.observe($('app'));layoutComb()}
   const nt=$('notes');if(nt)nt.oninput=()=>{S.notes=nt.value;S.updated=Date.now();persist()}}
 
@@ -331,6 +359,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='editoff'){editing=false;render();return}
   if(a==='capture'){capture();return}
   if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Caught. Sort it later on Hive.');return}
+  if(a==='bpaid'){commit(s=>{const y=s.budget.yearly.find(x=>x.id===i);const d=new Date(y.due+'T00:00');d.setMonth(d.getMonth()+(+y.every||12));y.due=dkey(d)},'Paid ✓ Next one moved forward');return}
+  if(a==='bdel'){commit(s=>{s.budget[r]=s.budget[r].filter(x=>x.id!==i)},'Deleted');return}
   if(a==='ibdel'){commit(s=>{s.inbox=(s.inbox||[]).filter(x=>x.id!==i)},'Deleted');return}
   if(a==='energy'){const v=el.dataset.v;commit(s=>{(s.checkin=s.checkin||{})[dkey()]=v;if(!(s.wake&&s.wake.d===dkey()))s.wake={d:dkey(),m:nowMin(),src:'checkin'};const q=todayList().slice(),dn=p=>{const x=find('quests',p[1],p[0]);return x&&x.done};s.today={d:dkey(),q:[...q.filter(p=>!dn(p)),...q.filter(dn)].slice(0,ENERGY[v][2])}},v==='r'?'Go easy. One thing today 💛':'Logged');return}
   if(a==='reenergy'){commit(s=>{delete s.checkin[dkey()]});return}
@@ -371,10 +401,12 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='win'){const v=parseInt(el.value,10);if(v>0)commit(s=>{s.window=v},'Window holds '+fmin(v));return}
   if(el.id==='eve0'||el.id==='eve1'){const a=+$('eve0').value,b=+$('eve1').value;if(b>a)commit(s=>{s.eve=[a,b]},'Evening window '+hm(a)+'–'+hm(b));else toast('End has to be after start');return}
+  if(el.dataset&&el.dataset.b){const{b:sec,i,f}=el.dataset;commit(s=>{const it=(s.budget[sec]||[]).find(x=>x.id===i);if(!it)return;it[f]=(f==='t'||f==='due')?el.value:(parseFloat(String(el.value).replace(/[$,]/g,''))||0)});return}
   if(el.dataset&&el.dataset.mv){const id=el.dataset.mv,to=el.value;if(!to)return;commit(s=>{const it=(s.inbox||[]).find(x=>x.id===id),R=find('realms',to);if(!it||!R)return;R.quests.push({id:uid(),t:it.t,xp:20});s.inbox=s.inbox.filter(x=>x.id!==id)},'Moved ✓');return}
   if(!el.dataset||!el.dataset.e)return;const{c,i,r,e:f}=el.dataset;
   commit(s=>{const it=find(c,i,r);if(!it)return;if(f==='min'){const v=parseInt(el.value,10);if(v>0)it.min=v;else delete it.min;return}it[f]=f==='have'?(parseFloat(String(el.value).replace(/[$,]/g,''))||0):el.value})});
-document.addEventListener('submit',e=>{const f=e.target.closest('form[data-add]');if(!f)return;e.preventDefault();const c=f.dataset.add,r=f.dataset.r;
+document.addEventListener('submit',e=>{const bf=e.target.closest('form[data-badd]');if(bf){e.preventDefault();const v=bf.querySelector('input').value.trim();if(!v)return;commit(s=>{const k=bf.dataset.badd;(s.budget[k]=s.budget[k]||[]).push(k==='debts'?{id:uid(),t:v,left:0}:{id:uid(),t:v,amt:0})});return}
+  const f=e.target.closest('form[data-add]');if(!f)return;e.preventDefault();const c=f.dataset.add,r=f.dataset.r;
   if(c==='links'){const v=n=>f.querySelector(`[name=${n}]`).value.trim();if(!v('t')||!v('u'))return;commit(s=>{(s.links=s.links||[]).push({id:uid(),g:v('g')||'Saved',t:v('t'),u:v('u')})},'Link added');return}
   const v=f.querySelector('input').value.trim();if(!v)return;
   commit(s=>{if(c==='realms'){const m=v.match(/^(\S+)\s+(.+)$/),em=m&&/\p{Extended_Pictographic}/u.test(m[1]);s.realms.push({id:uid(),z:f.dataset.z||cell||'me',icon:em?m[1]:'⭐',name:em?m[2]:v,quests:[]})}
