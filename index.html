@@ -150,6 +150,11 @@ const fmt=n=>'$'+Math.round(+n||0).toLocaleString();
 const TABS=[['now','🌅','Now'],['hive','🍯','Hive'],['journal','📓','Journal']];
 let S; try{S=JSON.parse(lsGet(LK))}catch(e){}
 if(!S||!S.realms)S=clone(SEED);
+// Drop broken entries (null lists/quests/items) so one bad row can't blank whole screens.
+function tidy(s){const ok=x=>x&&typeof x==='object'&&!Array.isArray(x);s.realms=(Array.isArray(s.realms)?s.realms:[]).filter(ok);
+  s.realms.forEach(r=>{r.quests=(Array.isArray(r.quests)?r.quests:[]).filter(q=>ok(q)&&typeof q.t==='string')});
+  ['habits','dates','crossroads','bosses','chapters','savings','links','wins','reviews','inbox','zones'].forEach(k=>{if(Array.isArray(s[k]))s[k]=s[k].filter(ok)});return s}
+tidy(S);
 const Z=()=>S.zones||CFG.zones||[],zm=id=>Z().find(z=>z.id===id);
 let tab=lsGet(LK+':tab2')||'now',cell=lsGet(LK+':cell')||'',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null,rvFeel='';
 if(!TABS.some(t=>t[0]===tab))tab='now';
@@ -503,7 +508,7 @@ async function pull(){if(!sb||!user)return;status('Syncing…');
   const{data,error}=await sb.from('lifequest_state').select('data').eq('user_id',user.id).maybeSingle();
   if(error){status('⚠️ Sync failed — saved on this device');return}
   ref=cloudRef();
-  if(data&&data.data&&data.data.realms&&(data.data.updated||0)>=(S.updated||0)){if(!dirty&&!writing){S=data.data;lsSet(LK,JSON.stringify(S));render()}status('☁️ Synced')}
+  if(data&&data.data&&data.data.realms&&(data.data.updated||0)>=(S.updated||0)){if(!dirty&&!writing){S=tidy(data.data);lsSet(LK,JSON.stringify(S));render()}status('☁️ Synced')}
   else if(S.realms.length){dirty=true;flush()}else status('☁️ Signed in')}
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-auth]');if(!f||!sb)return;e.preventDefault();
   const ins=f.querySelectorAll('input'),kind=f.dataset.auth;const b=f.querySelector('button');b.disabled=true;authMsg='';
