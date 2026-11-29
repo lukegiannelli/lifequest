@@ -111,8 +111,9 @@ Deno.serve(async (req) => {
     const open = (S.habits || []).filter((h: any) => !h.off && shown(h) && !hdone(h, pkey(h, d))).map((h: any) => h.t);
     const e = ENERGY[(S.checkin || {})[today]];
     const soon = (S.dates || []).filter((x: any) => !x.done).map((x: any) => [x, daysUntil(nextOf(x, d), d)] as [any, number])
-      .filter(([, k]) => k >= 0 && k <= 3).sort((x, y) => x[1] - y[1])
-      .map(([x, k]) => `📅 ${k === 0 ? "Today" : k === 1 ? "Tomorrow" : `In ${k} days`}: ${x.t}`);
+      .concat((S.realms || []).flatMap((r: any) => (r.quests || []).filter((q: any) => q.due && !q.done).map((q: any) => [q, daysUntil(q.due, d)] as [any, number])))
+      .filter(([, k]) => k <= 3).sort((x, y) => x[1] - y[1]).slice(0, 5)
+      .map(([x, k]) => `📅 ${k < 0 ? `${-k}d overdue` : k === 0 ? "Today" : k === 1 ? "Tomorrow" : `In ${k} days`}: ${x.t}`);
     return reply([
       e ? `${e[0]} ${e[1]}` : "❔ No energy check-in yet",
       ...soon,
