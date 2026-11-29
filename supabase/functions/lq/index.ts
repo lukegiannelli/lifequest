@@ -8,6 +8,7 @@
 //   ?a=habit&h=push   check off the habit whose name contains "push" (never un-checks)
 //   ?a=done&n=1       finish quest #1 of today's 3
 //   ?a=check&v=r      log today's energy: g (3 quests), y (2), r (1 + rest)
+//   ?a=wake           start today's 2-hr morning window now (run it when the alarm is stopped)
 //   &p=1              include private zones (left out by default: lock-screen safe)
 //
 // It can't read or return anything else in the app.
@@ -44,8 +45,15 @@ const reply = (body: string, status = 200) =>
 
 const ENERGY: Record<string, [string, string, number]> = { g: ["🟢", "Good to go", 3], y: ["🟡", "Running late or wired", 2], r: ["🔴", "Anxious or fried", 1] };
 const cap = (S: any, today: string) => ENERGY[(S.checkin || {})[today]]?.[2] ?? 3;
-// A path realm only offers its first unfinished step.
-const avail = (r: any, q: any) => !r.path || (r.quests || []).findIndex((x: any) => !x.done) === (r.quests || []).indexOf(q);
+// A path only offers its first unfinished step, and only while it's in focus (awake).
+const avail = (r: any, q: any) => !r.path || (!!r.focus && (r.quests || []).findIndex((x: any) => !x.done) === (r.quests || []).indexOf(q));
+// Habits can have several steps (e.g. teeth · hair · deodorant = 3 taps); archived ones are skipped.
+const hdone = (h: any, k: string) => ((h.log || {})[k] || 0) >= (h.steps || 1);
+function laMinutes(): number {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return (+p.hour % 24) * 60 + +p.minute;
+}
 
 // Same rule as the app: keep today's list if it was set today, else the first starred, unfinished, unlocked quests (up to the energy cap).
 function todayList(S: any, today: string): [string, string][] {
@@ -85,7 +93,7 @@ Deno.serve(async (req) => {
       if (!q || !shown(r)) return null;
       return `${q.done ? "✅" : `${i + 1}.`} ${q.t}`;
     }).filter(Boolean);
-    const open = (S.habits || []).filter((h: any) => shown(h) && !(h.log || {})[pkey(h, d)]).map((h: any) => h.t);
+    const open = (S.habits || []).filter((h: any) => !h.off && shown(h) && !hdone(h, pkey(h, d))).map((h: any) => h.t);
     const e = ENERGY[(S.checkin || {})[today]];
     return reply([
       e ? `${e[0]} ${e[1]}` : "❔ No energy check-in yet",
@@ -97,13 +105,15 @@ Deno.serve(async (req) => {
   if (a === "habit") {
     const want = plain(get("h"));
     if (!want) return reply("Say which habit, e.g. h=pushups", 400);
-    const h = (S.habits || []).find((x: any) => plain(x.t).includes(want));
+    const h = (S.habits || []).find((x: any) => !x.off && plain(x.t).includes(want));
     if (!h) return reply(`No habit matching “${get("h")}”`, 404);
-    const k = pkey(h, d);
+    const k = pkey(h, d), n = h.steps || 1;
     h.log = h.log || {};
-    if (h.log[k]) return reply(`Already done: ${h.t} ✅`);
-    h.log[k] = 1;
-    return (await save()) ? reply(`+5 XP 🍯 ${h.t}`) : reply("⚠️ Couldn't save", 500);
+    const c = h.log[k] || 0;
+    if (c >= n) return reply(`Already done: ${h.t} ✅`);
+    h.log[k] = c + 1;
+    const msg = c + 1 >= n ? `+5 XP 🍯 ${h.t}` : `${h.t} ${c + 1}/${n}`;
+    return (await save()) ? reply(msg) : reply("⚠️ Couldn't save", 500);
   }
 
   if (a === "done") {
@@ -128,5 +138,14 @@ Deno.serve(async (req) => {
     return (await save()) ? reply(`+5 XP ${ENERGY[v][0]} ${msg}`) : reply("⚠️ Couldn't save", 500);
   }
 
-  return reply("Unknown action. Use a=today, a=habit, a=done or a=check", 400);
+  if (a === "wake") {
+    const m = laMinutes();
+    if (S.wake?.d === today) return reply("☀️ Morning window already started today");
+    S.wake = { d: today, m, src: "alarm" };
+    const end = m + 120, h = Math.floor(end / 60) % 24, mm = end % 60;
+    const t = `${h % 12 || 12}${mm ? ":" + pad(mm) : ""}${h < 12 ? "am" : "pm"}`;
+    return (await save()) ? reply(`☀️ Morning window open until ${t}. Hard stuff first.`) : reply("⚠️ Couldn't save", 500);
+  }
+
+  return reply("Unknown action. Use a=today, a=habit, a=done, a=check or a=wake", 400);
 });
