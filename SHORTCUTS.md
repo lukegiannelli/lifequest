@@ -30,7 +30,7 @@ Nothing personal leaves your device.
 
 New Shortcut → name it **Log habit**:
 
-1. **List**: `sleep`, `pushups`, `rest`, `cash`
+1. **List**: `sleep`, `pushups`, `teeth`, `cash`
 2. **Choose from List** (the List)
 3. **Get Contents of URL**
    - URL: `https://lhhaobweukaaontwnhub.supabase.co/functions/v1/lq?a=habit&h=` + **Chosen Item**
@@ -38,7 +38,7 @@ New Shortcut → name it **Log habit**:
 4. **Show Notification**: Contents of URL
 
 Add it to your Home Screen, or set it as the Action button. "Hey Siri, log habit" works too.
-Any word from a habit's name works (`screenshots`, `payouts`, `money`…).
+Any word from a habit's name works (`screenshots`, `payouts`, `money`…). `teeth` fills one of its 3 dots per run (teeth · hair · deodorant).
 
 ## 3 · Automation: Morning nudge
 
@@ -72,6 +72,17 @@ Put it first in the morning nudge, so Today's list is already sized when it arri
 
 ---
 
+## 5 · Automation: Alarm starts your morning window
+
+Shortcuts → **Automation → ＋ → Alarm** → pick **Wake-Up** (or your usual alarm) → **Is Stopped** → **Run Immediately**.
+
+1. **Get Contents of URL** `…/lq?a=wake` · Header `x-lq-token` = your token
+2. Optional: then run the morning nudge above.
+
+Your ☀️ morning window is the 2 hrs after this runs. If it doesn't fire (some iOS 26 users report alarm automations misfiring or waiting for unlock), your first 🟢🟡🔴 check-in of the day starts the window instead.
+
+---
+
 ## Later: when the Apple Watch arrives
 
 Add a second automation: **Sleep → Wake Up** →
@@ -86,6 +97,7 @@ That makes 😴 log itself. Pushups stay a tap, since no wearable reliably count
 | `?a=today` | Today's 3 + open habits (plain text) |
 | `?a=habit&h=push` | Check the habit whose name contains "push". Never un-checks. |
 | `?a=done&n=1` | Finish quest #1 of today's 3 |
+| `?a=wake` | Start today's 2-hr morning window (alarm automation) |
 | `?a=check&v=r` | Log today's energy (`g`/`y`/`r`). Shrinks Today's list to 3/2/1 |
 | `&p=1` | Include private zones |
 

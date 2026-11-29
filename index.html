@@ -84,7 +84,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);bord
 nav button{flex:1;max-width:150px;border:0;background:none;min-height:52px;border-radius:12px;font-size:12px;cursor:pointer;color:var(--quiet)}
 nav button span{display:block;font-size:21px}
 nav button.on{color:var(--ink);background:var(--comb);font-weight:700}
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:calc(152px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #toast button{border:0;background:var(--acc);border-radius:10px;padding:6px 10px;font-weight:700;color:#1b140a;cursor:pointer}
 .zh{display:flex;gap:8px;align-items:baseline;font-size:17px;margin:16px 0 2px}.zh span{margin-left:auto;font:500 13px 'DM Sans',sans-serif;color:var(--quiet)}
@@ -104,8 +104,13 @@ textarea.field{min-height:160px;resize:vertical}
 .feel{display:flex;gap:8px;margin:10px 0}.feel .btn{flex:1;font-size:22px}
 .ed2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 #donebar{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;display:none;justify-content:center;padding:8px 16px}#donebar.show{display:flex}#donebar .btn{width:100%;max-width:728px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{bottom:calc(152px + env(safe-area-inset-bottom))}
+body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{bottom:calc(152px + env(safe-area-inset-bottom))}body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .elink{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--quiet);font-size:13px;min-height:36px;cursor:pointer}
+#fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:50%;border:0;background:var(--acc);color:#1b140a;font-size:30px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
+.lnk{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+.cellh{font-size:26px;display:flex;align-items:baseline;gap:8px;margin:14px 0 8px}.cellh .ct{margin-left:auto;font:500 13px 'DM Sans',sans-serif;color:var(--quiet)}
+.dots{display:flex;gap:6px;margin-top:6px}.dots i{font-style:normal;font-size:18px;opacity:.3;filter:grayscale(1)}.dots i.f{opacity:1;filter:none}
+.hab{font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -115,6 +120,7 @@ body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{
 <nav id="nav"></nav>
 <div id="toast" role="status"></div>
 <div id="sheet" data-a="wskipbg"></div>
+<button id="fab" data-a="capture" aria-label="Catch a thought">＋</button>
 <div id="donebar"><button class="btn pri" data-a="editoff">✅ Done editing</button></div>
 <script>
 {
@@ -133,35 +139,49 @@ const pkey=h=>h.freq==='month'?mkey:h.freq==='week'?wkey:dkey;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const fmt=n=>'$'+Math.round(+n||0).toLocaleString();
-const TABS=[['hive','🍯','Hive'],['quests','🗺️','Quests'],['journey','⚔️','Journey'],['links','🔗','Links'],['more','📓','More']];
+const TABS=[['now','🌅','Now'],['hive','🍯','Hive'],['journal','📓','Journal']];
 let S; try{S=JSON.parse(lsGet(LK))}catch(e){}
 if(!S||!S.realms)S=clone(SEED);
 const Z=()=>S.zones||CFG.zones||[],zm=id=>Z().find(z=>z.id===id);
-let priv=lsGet(LK+':priv')==='1',zsel=lsGet(LK+':zsel')||'all';
-const vis=o=>!(priv&&o&&(zm(o.z)||{}).private);const zvis=z=>!(priv&&z.private);
-let tab=lsGet(LK+':tab')||'hive',realm=lsGet(LK+':realm')||'all',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null;
+let tab=lsGet(LK+':tab2')||'now',cell=lsGet(LK+':cell')||'',editing=false,ref=null,dirty=false,writing=false,saveT=null,toastT=null,rvFeel='';
+if(!TABS.some(t=>t[0]===tab))tab='now';
 const hist=[];
 const SB_URL="https://lhhaobweukaaontwnhub.supabase.co",SB_KEY="sb_publishable_z6MyOfx7zl34I3f8Vkypyw_KDI0HQI8";
 let sb=null,user=null,authStep='',authEmail=lsGet('lq-auth-email')||'',authMsg='';
 
+// ---------- rules ----------
+const hdone=(h,k)=>((h.log||{})[k]||0)>=(h.steps||1);
 function xpOf(s){let x=0;s.realms.forEach(r=>r.quests.forEach(q=>{if(q.done)x+=(q.xp||20)*(r.boost||1)}));
-  x+=5*Object.keys(s.checkin||{}).length+10*(s.wins||[]).length;
+  x+=5*Object.keys(s.checkin||{}).length+10*(s.wins||[]).length+20*(s.reviews||[]).length;
   (s.bosses||[]).forEach(b=>{if(b.done)x+=50});(s.crossroads||[]).forEach(c=>{if(c.done)x+=30});
-  (s.chapters||[]).forEach(c=>{if(c.done)x+=150});(s.habits||[]).forEach(h=>{x+=5*Object.keys(h.log||{}).length});return x}
+  (s.chapters||[]).forEach(c=>{if(c.done)x+=150});(s.habits||[]).forEach(h=>{x+=5*Object.keys(h.log||{}).filter(k=>hdone(h,k)).length});return x}
 function lvlOf(x){let n=0;while(50*(n+1)*(n+2)<=x)n++;const lo=50*n*(n+1),hi=50*(n+1)*(n+2);return{n:n+1,lo,hi,rank:CFG.ranks[Math.min(n,CFG.ranks.length-1)]}}
-function streak(h){const k=pkey(h),log=h.log||{};let d=new Date(),c=0;
+function streak(h){const k=pkey(h);let d=new Date(),c=0;
   const step=()=>{if(h.freq==='month')d.setMonth(d.getMonth()-1);else d.setDate(d.getDate()-(h.freq==='week'?7:1))};
-  if(!log[k(d)])step();while(log[k(d)]){c++;step()}return c}
+  if(!hdone(h,k(d)))step();while(hdone(h,k(d))){c++;step()}return c}
 function rpct(r){const t=r.quests.length;return t?Math.round(100*r.quests.filter(q=>q.done).length/t):0}
-// Paths: a realm with path:true shows one step at a time, in order.
-const isPath=r=>!!(r&&r.path),stepOf=r=>r.quests.findIndex(q=>!q.done),avail=(r,q)=>!isPath(r)||r.quests.indexOf(q)===stepOf(r);
-// Energy check-in: how many quests Today holds.
+// Paths show one step at a time. Only FOCUS paths are awake; sleeping paths can't feed Today.
+const FOCUS=3,isPath=r=>!!(r&&r.path),stepOf=r=>r.quests.findIndex(q=>!q.done);
+const awake=r=>!isPath(r)||!!r.focus,avail=(r,q)=>awake(r)&&(!isPath(r)||r.quests.indexOf(q)===stepOf(r));
+const focusN=()=>S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1).length;
+// Energy check-in sets how many quests Today holds.
 const ENERGY={g:['🟢','Good to go',3],y:['🟡','Running late or wired',2],r:['🔴','Anxious or fried',1]};
 const energy=()=>(S.checkin||{})[dkey()],cap=()=>{const e=energy();return e?ENERGY[e][2]:3};
 function rough7(){let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const v=(S.checkin||{})[dkey(d)];if(v==='y'||v==='r')n++}return n}
-// Time: quest.min = minutes. S.window = focus window in minutes.
+// Time: quest.min = minutes; S.window = minutes of quests per window.
 const win=()=>+S.window||120,fmin=m=>m>=60?(Math.floor(m/60)+'h'+(m%60?(m%60)+'m':'')):m+'m';
 const qmin=([r,i])=>{const q=find('quests',i,r);return q&&!q.done?(+q.min||0):0};
+// Windows: morning = 2 hrs from wake (alarm Shortcut or first check-in); evening = S.eve [start,end] minutes.
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return (h%12||12)+(mm?':'+pad(mm):'')+(h<12?'am':'pm')};
+const eve=()=>S.eve||[21*60,24*60],wakeM=()=>S.wake&&S.wake.d===dkey()?S.wake.m:null;
+function curWin(){const m=nowMin(),w=wakeM(),[e0,e1]=eve();
+  if(w!=null&&m>=w&&m<w+120)return{t:'☀️ Morning window',end:w+120};
+  if(m>=e0&&m<e1)return{t:'🌙 Evening window',end:e1};return null}
+function winLine(){const w=curWin(),[e0]=eve(),m=nowMin();
+  if(w)return `<b>${w.t}</b> · until ${hm(w.end)}. Hard stuff now.`;
+  if(wakeM()==null&&m<12*60)return '☀️ Your morning window starts when you stop your alarm (or check in).';
+  return m<e0?`Between windows. Easy stuff only. 🌙 Evening window at ${hm(e0)}.`:'Past your windows. Rest counts.'}
 
 function status(t){$('sync').textContent=t}
 function persist(){lsSet(LK,JSON.stringify(S));if(ref){dirty=true;status('Saving…');clearTimeout(saveT);saveT=setTimeout(flush,900)}else status(CFG.localMsg)}
@@ -177,137 +197,187 @@ function toast(m,u){const t=$('toast');t.innerHTML=esc(m)+(u&&hist.length?' <but
 
 function find(c,i,r){if(c==='quests'){const R=S.realms.find(x=>x.id===r);return R&&R.quests.find(q=>q.id===i)}if(c==='realms')return S.realms.find(x=>x.id===i);return(S[c]||[]).find(x=>x.id===i)}
 function list(c,r){return c==='quests'?S.realms.find(x=>x.id===r).quests:(S[c]=S[c]||[])}
+const E='<button class="elink" data-a="editon">✏️ Edit</button>';
 
+// ---------- rows ----------
 function qrow(q,r,showRealm){const R=S.realms.find(x=>x.id===r);
   if(editing)return `<div class="row edit"><input class="t" value="${esc(q.t)}" data-e="t" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Quest"><input class="t" style="width:64px;flex:none" inputmode="numeric" placeholder="min" value="${q.min||''}" data-e="min" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Minutes"><button class="ic" data-a="up" data-r="${r}" data-i="${q.id}" aria-label="Move up">↑</button><button class="ic" data-a="del" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Delete">🗑️</button></div>`;
-  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span><button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Focus">${q.star?'★':'☆'}</button></div>`}
+  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span>${avail(R,q)||q.star?`<button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Line up for Today">${q.star?'★':'☆'}</button>`:''}</div>`}
 function trow(c,it,cls){
   if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(it.t)}" data-e="t" data-c="${c}" data-i="${it.id}">${'d' in it?`<input class="t" style="margin-top:6px" value="${esc(it.d)}" data-e="d" data-c="${c}" data-i="${it.id}">`:''}</span><button class="ic" data-a="del" data-c="${c}" data-i="${it.id}" aria-label="Delete">🗑️</button></div>`;
-  return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${(zm(it.z)||{}).private?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
-const addBox=(c,r,ph)=>`<form class="add" data-add="${c}" ${r?`data-r="${r}"`:''}><input placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="btn pri">Add</button></form>`;
+  return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${zm(it.z)?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
+const addBox=(c,r,ph,z)=>`<form class="add" data-add="${c}" ${r?`data-r="${r}"`:''} ${z?`data-z="${z}"`:''}><input placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="btn pri">Add</button></form>`;
 
+// ---------- Today ----------
 function todayList(){const d=dkey();if(S.today&&S.today.d===d)return S.today.q;const out=[];
   S.realms.forEach(r=>r.quests.forEach(q=>{if(q.star&&!q.done&&avail(r,q)&&out.length<cap())out.push([r.id,q.id])}));
   S.today={d,q:out};lsSet(LK,JSON.stringify(S));return out}
 function nextPick(skip){const has=([r,i])=>skip.some(([a,b])=>a===r&&b===i);
   const left=win()-skip.reduce((a,p)=>a+qmin(p),0),fits=q=>!(+q.min)||+q.min<=left;
   const open=r=>r.quests.filter(q=>!q.done&&avail(r,q)&&!has([r.id,q.id]));
-  const starred=S.realms.filter(vis).flatMap(r=>open(r).filter(q=>q.star).map(q=>[r.id,q,r]));
+  const starred=S.realms.flatMap(r=>open(r).filter(q=>q.star).map(q=>[r.id,q]));
   const st=starred.find(([,q])=>fits(q))||starred[0];if(st)return[st[0],st[1].id];
-  const pool=S.realms.filter(vis).filter(r=>!(zm(r.z)||{}).private&&!r.rest).flatMap(r=>open(r).map(q=>[r.id,q]));
+  const pool=S.realms.filter(r=>!r.rest).flatMap(r=>open(r).map(q=>[r.id,q]));
   const ok=pool.filter(([,q])=>fits(q)),pp=ok.length?ok:pool;
   if(!pp.length)return null;const x=pp[Math.floor(Math.random()*pp.length)];return[x[0],x[1].id]}
-function energyCard(){const e=energy(),n=rough7();
-  if(e)return '';
+function energyCard(){if(energy())return '';const n=rough7();
   return `<section class="card"><h2>How are you running?</h2><p class="sub">Be honest. It sets how much goes on Today. +5 XP.</p><div class="chk">${Object.entries(ENERGY).map(([k,[i,l,c]])=>`<button class="btn" data-a="energy" data-v="${k}"><span>${i}</span>${l}<small class="note">${c} quest${c>1?'s':''}</small></button>`).join('')}</div>${n>=3?`<div class="warnbox">${n} of your last 7 days were 🟡 or 🔴. That's your burnout tell. Dial something back this week.</div>`:''}</section>`}
-function restRow(){const R=S.realms.filter(vis).find(r=>r.rest);if(!R)return '<p class="note">🛌 Rest counts as a win today. 20 minutes, no screens.</p>';
-  const q=R.quests.find(q=>!q.done&&avail(R,q));return `<p class="plab">🛌 Rest counts today</p>${q?qrow(q,R.id,true):'<p class="note">20 minutes, no screens.</p>'}`}
-function reflect(w){$('toast').classList.remove('show');const sh=$('sheet');sh.dataset.t=w.t;sh.dataset.feel='';
-  sh.innerHTML=`<div class="card" role="dialog" aria-label="Reflect"><h2>🏆 Pause. Enjoy it.</h2><p class="sub">${esc(w.t)}</p><b>How did it actually go?</b><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn" data-a="feel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="wnote" style="min-height:90px" placeholder="What worked? What would you do differently?"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Skip</button><button class="btn pri" style="flex:1" data-a="wsave">Save to Wins (+10 XP)</button></div></div>`;
-  sh.classList.add('show')}
-function vHive(){if(!S.realms.length)return acctCard();const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length;
-  const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q,r])=>q&&vis(S.realms.find(x=>x.id===r)));
-  const inToday=(r,i)=>tl.some(([a,b])=>a===r&&b===i);
-  const focus=S.realms.filter(vis).flatMap(r=>r.quests.filter(q=>q.star&&!q.done&&avail(r,q)&&!inToday(r.id,q.id)).map(q=>[q,r.id]));
-  const sv=S.savings||[],e=energy(),k=cap(),mins=tl.reduce((a,p)=>a+qmin(p),0),untimed=tq.filter(([q])=>!q.done&&!(+q.min)).length;
-  return energyCard()+`<section class="card today"><h2>Today's ${k}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2><p class="sub">${e?`${ENERGY[e][0]} ${ENERGY[e][1]} · <button class="btn" style="min-height:32px;padding:2px 10px" data-a="reenergy">change</button>`:'Just these. Everything else can wait.'}</p>
+function restRow(){const R=S.realms.find(r=>r.rest);if(!R)return '<p class="note">🛌 Rest counts as a win today. 20 minutes, no screens.</p>';
+  const q=R.quests.find(q=>!q.done);return `<p class="plab">🛌 Rest counts today</p>${q?qrow(q,R.id,true):'<p class="note">20 minutes, no screens.</p>'}`}
+function habitChip(h){const k=pkey(h)(),c=(h.log||{})[k]||0,n=h.steps||1,on=c>=n;
+  if(editing)return `<div class="row edit"><input class="t" value="${esc(h.t)}" data-e="t" data-c="habits" data-i="${h.id}" aria-label="Habit"><button class="ic" data-a="hoff" data-i="${h.id}" aria-label="Archive">📦</button></div>`;
+  const dots=n>1?`<span class="dots">${Array.from({length:n},(_,i)=>`<i class="${i<c?'f':''}">${esc((h.dots||[])[i]||'●')}</i>`).join('')}</span>`:'';
+  return `<button class="hab ${on?'on':''}" data-a="habit" data-i="${h.id}" aria-pressed="${on}">${esc(h.t)}${dots}<small>${h.freq==='month'?'this month':h.freq==='week'?'this week':'today'} · 🔥 ${streak(h)}</small></button>`}
+function habitsCard(){const hs=(S.habits||[]).filter(h=>!h.off),daily=hs.filter(h=>!h.freq),per=hs.filter(h=>h.freq),off=(S.habits||[]).filter(h=>h.off);
+  const openPer=per.filter(h=>!hdone(h,pkey(h)()));
+  return `<section class="card"><h2>Habits<span class="ct">5 XP each</span></h2><div class="habits">${daily.map(habitChip).join('')}</div>
+   ${per.length?(editing?`<p class="plab" style="color:var(--quiet)">Weekly + monthly</p><div class="habits">${per.map(habitChip).join('')}</div>`:`<details style="margin-top:10px"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">${openPer.length?`📅 ${openPer.length} weekly/monthly still open`:'📅 Weekly + monthly all done ✓'}</summary><div class="habits" style="margin-top:8px">${per.map(habitChip).join('')}</div></details>`):''}
+   ${editing?addBox('habits','','New daily habit')+(off.length?`<p class="plab" style="color:var(--quiet)">Archived</p>${off.map(h=>`<div class="row"><span class="tx">${esc(h.t)}</span><button class="btn" data-a="hon" data-i="${h.id}">Bring back</button></div>`).join('')}`:''):E}</section>`}
+function vNow(){if(!S.realms.length)return acctCard();
+  const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q])=>q);
+  const e=energy(),k=cap(),mins=tl.reduce((a,p)=>a+qmin(p),0),untimed=tq.filter(([q])=>!q.done&&!(+q.min)).length;
+  return energyCard()+`<section class="card today"><h2>Today's ${k}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2>
+   <p class="sub">${winLine()}</p>${e?`<p class="note">${ENERGY[e][0]} ${ENERGY[e][1]} · <button class="lnk" data-a="reenergy">change</button></p>`:''}
    ${tq.map(([q,r,n])=>`<div class="tq">${qrow(q,r,true)}${!q.done&&!editing?`<button class="ic" data-a="swap" data-n="${n}" aria-label="Swap for another quest">↻</button>`:''}</div>`).join('')}
    ${tl.length<k?`<button class="btn" data-a="fill" style="margin-top:8px">🎲 ${tl.length?'Add one':`Pick ${k} for me`}</button>`:''}
-   ${mins||untimed?`<p class="note" style="margin-top:8px">⏱ ~${fmin(mins)} left${untimed?` + ${untimed} untimed`:''} · your window is ${fmin(win())}</p>${mins>win()?'<div class="warnbox">That\'s more than your window. Swap ↻ something smaller.</div>':''}`:''}
-   ${e==='r'?restRow():''}</section>
-  <section class="card"><h2>Habits<span class="ct">${dkey()}</span></h2><p class="sub">5 XP a check. Keep the streak.</p><div class="habits">${(S.habits||[]).filter(vis).map(h=>{const on=!!(h.log||{})[pkey(h)()],s=streak(h);
-    return editing?`<div class="row edit"><input class="t" value="${esc(h.t)}" data-e="t" data-c="habits" data-i="${h.id}"><button class="ic" data-a="del" data-c="habits" data-i="${h.id}">🗑️</button></div>`:
-    `<button class="hab ${on?'on':''}" data-a="habit" data-i="${h.id}" aria-pressed="${on}">${esc(h.t)}<small>${h.freq==='month'?'this month':h.freq==='week'?'this week':'today'} · 🔥 ${s}</small></button>`}).join('')}</div>${editing?addBox('habits','','New daily habit'):'<button class="elink" data-a="editon">✏️ Edit</button>'}</section>
-  <section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
-   <p class="note" style="margin-top:10px">${esc(CFG.combHint)}</p>${Z().filter(zvis).map(z=>{const rs=S.realms.filter(r=>r.z===z.id);if(!rs.length)return'';const q=rs.flatMap(r=>r.quests),d=q.filter(x=>x.done).length;
-   return `<h3 class="zh">${esc(z.icon+' '+z.name)}<span>${d}/${q.length}</span></h3><div class="fig comb" data-z="${z.id}"></div>`}).join('')}</section>
-  <details class="card"><summary><h2 style="flex:1">Up next<span class="ct">★ ${focus.length}</span></h2></summary>${focus.length>6?`<p class="sub">${focus.length} starred is a lot. Unstar down to ~6 so ↻ swaps stay meaningful.</p>`:''}${focus.length?focus.map(([q,r])=>qrow(q,r,true)).join(''):'<p class="sub">Star a quest (☆) to line it up for Today.</p>'}</details>
-  ${sv.length?`<section class="card"><h2>Honey jar<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+(+b.target||0),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(j.target)}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(+j.target||1))}%"></i></div></div>`).join('')}</section>`:''}`}
-function vQuests(){const inZ=S.realms.filter(vis).filter(r=>zsel==='all'||r.z===zsel),rs=realm==='all'?inZ:inZ.filter(r=>r.id===realm);
-  return `<div class="chips"><button class="btn ${zsel==='all'?'on':''}" data-a="zone" data-r="all">All zones</button>${Z().filter(zvis).map(z=>`<button class="btn ${zsel===z.id?'on':''}" data-a="zone" data-r="${z.id}">${esc(z.icon+' '+z.name)}</button>`).join('')}</div>
-  <div class="chips"><button class="btn ${realm==='all'?'on':''}" data-a="realm" data-r="all">All realms</button>${inZ.map(r=>`<button class="btn ${realm===r.id?'on':''}" data-a="realm" data-r="${r.id}">${esc(r.icon+' '+r.name)}</button>`).join('')}</div>
-  ${rs.map(r=>`<section class="card"><h2>${editing?`<input class="t" style="width:64px" value="${esc(r.icon)}" data-e="icon" data-c="realms" data-i="${r.id}"><input class="t" value="${esc(r.name)}" data-e="name" data-c="realms" data-i="${r.id}">`:esc(r.icon+' '+r.name)}<span class="ct">${r.quests.filter(q=>q.done).length}/${r.quests.length}</span></h2>
-   ${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}${!editing&&(isPath(r)||r.boost>1||r.rest)?`<p class="note">${[isPath(r)?'🪜 Path: one step at a time':'',r.boost>1?'❤️ '+r.boost+'× XP':'',r.rest?'🛌 Rest realm':''].filter(Boolean).join(' · ')}</p>`:''}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>${editing||!isPath(r)?r.quests.map(q=>qrow(q,r.id)).join(''):pathView(r)}${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
-   ${editing?`<div class="ed2"><button class="btn ${isPath(r)?'on':''}" data-a="rflag" data-v="path" data-i="${r.id}">🪜 Path</button><button class="btn ${r.boost>1?'on':''}" data-a="rflag" data-v="boost" data-i="${r.id}">❤️ 2× XP</button><button class="btn ${r.rest?'on':''}" data-a="rflag" data-v="rest" data-i="${r.id}">🛌 Rest</button></div><button class="btn" style="margin-top:4px" data-a="delrealm" data-i="${r.id}">Delete this realm</button>`:'<button class="elink" data-a="editon">✏️ Edit</button>'}</section>`).join('')}
-  ${editing||realm==='all'?`<section class="card"><h2>New realm</h2>${addBox('realms','','e.g. 🎸 Guitar')}</section>`:''}`}
+   ${mins||untimed?`<p class="note" style="margin-top:8px">⏱ ~${fmin(mins)} left${untimed?` + ${untimed} untimed`:''} · window holds ${fmin(win())}</p>${mins>win()?'<div class="warnbox">That\'s more than one window. Swap ↻ something smaller.</div>':''}`:''}
+   ${e==='r'?restRow():''}</section>`+habitsCard()}
+
+// ---------- Hive ----------
 function pathView(r){const n=stepOf(r),done=r.quests.filter(q=>q.done);
   const lk=q=>`<div class="row locked"><span class="tick">🔒</span><span class="tx">${esc(q.t)}</span>${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(r.boost||1)} XP</span></div>`;
   if(n<0)return `<p class="sub">🏆 Path complete.</p>`+r.quests.map(q=>qrow(q,r.id)).join('');
   const rest=r.quests.slice(n+1);
-  return `${done.length?`<details><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✓ ${done.length} done — tap to see</summary>${done.map(q=>qrow(q,r.id)).join('')}</details>`:''}
-  <p class="plab">👉 Next step · ${n+1} of ${r.quests.length}</p><div class="pnext">${qrow(r.quests[n],r.id)}</div>
+  return `${done.length?doneFold(done,r):''}<p class="plab">👉 Next step · ${n+1} of ${r.quests.length}</p><div class="pnext">${qrow(r.quests[n],r.id)}</div>
   ${rest.length?`<p class="plab" style="color:var(--quiet)">Coming up</p>${rest.slice(0,2).map(lk).join('')}${rest.length>2?`<p class="note">+ ${rest.length-2} more locked</p>`:''}`:''}`}
-function vJourney(){const tracks=[...new Set((S.chapters||[]).filter(vis).map(c=>c.z||'me'))];
-  return tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);
-   return `<section class="card"><h2>${esc((S.tracks||CFG.tracks||{})[t]||'Chapters')}<span class="ct">150 XP each</span></h2><p class="sub">Don't start a chapter until the last one's gate is met.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div></section>`}).join('')+`${editing?`<section class="card"><h2>New chapter</h2>${addBox('chapters','','New chapter')}</section>`:'<section class="card"><p class="sub">Rename, delete or add chapters, habits, links and realms.</p><button class="btn" data-a="editon">✏️ Edit</button></section>'}
-  ${(S.wins||[]).length?`<details class="card"><summary><h2 style="flex:1">🏆 Wins<span class="ct">${S.wins.length} · 10 XP each</span></h2></summary>${S.wins.slice().reverse().slice(0,20).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')}</details>`:''}
-  <section class="card"><h2>Bosses<span class="ct">50 XP to beat</span></h2><p class="sub">Red flags. Tick one only when it's actually handled.</p>${(S.bosses||[]).filter(vis).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</section>
-  <section class="card"><h2>Crossroads<span class="ct">30 XP to decide</span></h2><p class="sub">Open decisions. Write your lean, tick when it's final.</p>${(S.crossroads||[]).filter(vis).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</section>`}
-function vLinks(){const g={};(S.links||[]).filter(vis).forEach(l=>(g[l.g]=g[l.g]||[]).push(l));
-  return Object.keys(g).map(k=>`<section class="card"><h2>${esc(k)}</h2>${g[k].map(l=>{const web=/^https:\/\//.test(l.u||'');
-    if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(l.t)}" data-e="t" data-c="links" data-i="${l.id}"><input class="t" style="margin-top:6px" value="${esc(l.u)}" data-e="u" data-c="links" data-i="${l.id}"></span><button class="ic" data-a="del" data-c="links" data-i="${l.id}">🗑️</button></div>`;
-    return web?`<a class="link" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)} ↗</b><small>${esc(l.d||l.u)}</small></a>`:`<div class="link"><b>${esc(l.t)}</b><small>${esc(l.d||'')}</small><small>${esc(l.u)}</small><button class="btn" style="margin-top:6px" data-a="copy" data-v="${esc(l.u)}">Copy path</button></div>`}).join('')}</section>`).join('')+
-  `<section class="card"><h2>Add a link</h2><form class="add" data-add="links" style="flex-direction:column"><input class="field" name="g" placeholder="Group (e.g. Hive World)"><input class="field" name="t" placeholder="Name"><input class="field" name="u" placeholder="https://… or a file path"><button class="btn pri">Add link</button></form></section>`}
-function vMore(){return acctCard()+`<section class="card"><h2>⏱ Focus window</h2><p class="sub">Minutes you have for quests on a normal day. Today's picks try to fit inside it. Set minutes on a quest with ✏️.</p><input class="field" id="win" inputmode="numeric" value="${win()}" aria-label="Focus window in minutes"></section>`+`<section class="card"><h2>Private mode</h2><p class="sub">Hides your private zone on this device — for when someone's looking at your screen. Nothing is deleted.</p><button class="btn ${priv?'on':''}" data-a="priv">${priv?'🙈 Private mode is ON — tap to show everything':'👁️ Turn on private mode'}</button></section><section class="card"><h2>Notes</h2><textarea class="field" id="notes" placeholder="Brain dump. Saves as you type.">${esc(S.notes||'')}</textarea></section>
-  <section class="card"><h2>How to edit</h2><p>1. Tap anything to tick it. Tap ✏️ Edit at the bottom of a card to rename, delete or add. Every change pops up an Undo for a few seconds.</p><p>2. Bigger changes: tell Claude in your project chat — “${esc(CFG.title)}: add a realm for…”. Claude can read and change this app's saved data and republish it. The link never changes.</p><p>3. Once a month: Copy backup and paste it into a private note.</p><p class="note">${esc(CFG.syncNote)}</p></section>
-  <section class="card"><h2>Backup</h2><button class="btn pri" data-a="backup">Copy backup</button><p class="sub" style="margin-top:12px">Restore: paste a backup below, then tap Restore twice.</p><textarea class="field" id="restore" style="min-height:80px"></textarea><button class="btn" style="margin-top:8px" data-a="restore" id="rbtn">Restore</button></section>
-  <p class="note">${esc(CFG.footer)}</p>`}
+const doneFold=(done,r)=>`<details><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✓ ${done.length} done — tap to see</summary>${done.map(q=>qrow(q,r.id)).join('')}</details>`;
+function realmCard(r){const head=`<h2>${editing?`<input class="t" style="width:64px" value="${esc(r.icon)}" data-e="icon" data-c="realms" data-i="${r.id}"><input class="t" value="${esc(r.name)}" data-e="name" data-c="realms" data-i="${r.id}">`:esc(r.icon+' '+r.name)}<span class="ct">${r.quests.filter(q=>q.done).length}/${r.quests.length}</span></h2>`;
+  if(editing)return `<section class="card">${head}<input class="field" style="margin:8px 0" placeholder="Short description" value="${esc(r.blurb||'')}" data-e="blurb" data-c="realms" data-i="${r.id}">${r.quests.map(q=>qrow(q,r.id)).join('')}${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
+   <div class="ed2"><button class="btn ${isPath(r)?'on':''}" data-a="rflag" data-v="path" data-i="${r.id}">🪜 Path</button><button class="btn ${r.boost>1?'on':''}" data-a="rflag" data-v="boost" data-i="${r.id}">❤️ 2× XP</button><button class="btn ${r.rest?'on':''}" data-a="rflag" data-v="rest" data-i="${r.id}">🛌 Rest</button></div>
+   <label class="note">Move to cell <select class="field" style="min-height:40px" data-e="z" data-c="realms" data-i="${r.id}">${Z().map(z=>`<option value="${z.id}" ${z.id===r.z?'selected':''}>${esc(z.icon+' '+z.name)}</option>`).join('')}</select></label>
+   <button class="btn" style="margin-top:8px" data-a="delrealm" data-i="${r.id}">Delete</button></section>`;
+  const open=r.quests.filter(q=>!q.done),done=r.quests.filter(q=>q.done);
+  return `<section class="card">${head}${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>
+   ${isPath(r)?pathView(r):open.map(q=>qrow(q,r.id)).join('')+(done.length?doneFold(done,r):'')}
+   ${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
+   <div style="display:flex;align-items:center">${isPath(r)&&stepOf(r)>-1?`<button class="elink" style="margin:10px auto 0 0" data-a="sleep" data-i="${r.id}">💤 Put to sleep</button>`:''}${E}</div></section>`}
+function zstats(z){const q=S.realms.filter(r=>r.z===z).flatMap(r=>r.quests),d=q.filter(x=>x.done).length;return{d,t:q.length,p:q.length?Math.round(100*d/q.length):0}}
+function vCell(id){const z=zm(id);if(!z){cell='';return vHive()}
+  const rs=S.realms.filter(r=>r.z===id),foc=rs.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1),lists=rs.filter(r=>!isPath(r)),sleep=rs.filter(r=>isPath(r)&&!(r.focus&&stepOf(r)>-1)),st=zstats(id);
+  return `<button class="btn" data-a="cell" data-r="">← Hive</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 14px"><i style="width:${st.p}%"></i></div>
+   ${editing?rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
+   foc.map(realmCard).join('')+lists.map(realmCard).join('')+(id==='money'?jarCard():'')+
+   (sleep.length?`<section class="card"><h2>💤 Sleeping paths<span class="ct">${focusN()}/${FOCUS} in focus</span></h2><p class="sub">Only ${FOCUS} paths can be in focus at once. Wake one when another finishes or sleeps.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Wake</button>`:''}</div>`).join('')}</section>`:'')+
+   (rs.length?'':`<section class="card"><p class="sub">Nothing here yet.</p>${E}</section>`)}`}
+function jarCard(){const sv=S.savings||[];if(!sv.length)return '';
+  return `<section class="card"><h2>🍯 Honey jars<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+(+b.target||0),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(j.target)}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(+j.target||1))}%"></i></div></div>`).join('')}</section>`}
+function inboxCard(){const ib=S.inbox||[];if(!ib.length)return '';
+  const opts=Z().map(z=>{const rs=S.realms.filter(r=>r.z===z.id);return rs.length?`<optgroup label="${esc(z.icon+' '+z.name)}">${rs.map(r=>`<option value="${r.id}">${esc(r.icon+' '+r.name)}</option>`).join('')}</optgroup>`:''}).join('');
+  return `<section class="card"><h2>📥 To sort<span class="ct">${ib.length}</span></h2><p class="sub">Things you caught with ＋. Pick where each one lives.</p>${ib.map(it=>`<div class="row" style="cursor:default;flex-wrap:wrap"><span class="tx">${esc(it.t)}<small>${esc(it.d)}</small></span><button class="ic" data-a="ibdel" data-i="${it.id}" aria-label="Delete">🗑️</button><select class="field" style="min-height:40px;flex-basis:100%" data-mv="${it.id}" aria-label="Move to"><option value="">Move to…</option>${opts}</select></div>`).join('')}</section>`}
+function vHive(){if(!S.realms.length)return acctCard();if(cell)return vCell(cell);
+  const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length,foc=S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1);
+  return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
+   <div class="fig comb" style="margin-top:14px"></div><p class="note">Each cell is a part of your life. It fills with honey as you finish things. Tap one to open it.</p></section>
+   ${inboxCard()}
+   <section class="card"><h2>🎯 In focus<span class="ct">${foc.length}/${FOCUS}</span></h2><p class="sub">Your awake paths and their next step.</p>${foc.map(r=>{const q=r.quests[stepOf(r)];return qrow(q,r.id,true)}).join('')||'<p class="note">No paths awake. Open a cell and tap Wake on one.</p>'}</section>`}
 
-function layoutComb(){document.querySelectorAll('.comb').forEach(box=>{const z=zm(box.dataset.z)||{},rs=S.realms.filter(r=>r.z===box.dataset.z);const W=box.clientWidth,n=rs.length,cols=W>560?5:4,w=W/(cols+0.5),h=w*1.1547,rows=Math.ceil(n/cols);
+// ---------- Journal ----------
+function vJournal(){const wk=wkey(),rv=(S.reviews||[]),done=rv.some(x=>x.w===wk),day=new Date().getDay(),due=!done&&(day===0||day===1);
+  const tracks=[...new Set((S.chapters||[]).map(c=>c.z||'me'))];
+  return `${due?`<section class="card"><h2>🗓 Sunday review</h2><p class="sub">Pause. How did this week actually go?</p><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn ${rvFeel===f?'on':''}" data-a="rvfeel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="rvnote" style="min-height:90px" placeholder="What worked? What drained you? What's one change for next week?"></textarea><p class="note" style="margin-top:8px">Then check 🎯 In focus on the Hive tab: are those still your 3?</p><button class="btn pri" style="width:100%;margin-top:8px" data-a="rvsave">Save review (+20 XP)</button></section>`:''}
+  <details class="card" ${(S.wins||[]).length?'open':''}><summary><h2 style="flex:1">🏆 Wins<span class="ct">${(S.wins||[]).length}</span></h2></summary>${(S.wins||[]).slice().reverse().slice(0,30).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')||'<p class="note">Finish a big quest and you\'ll be asked how it went. It lands here.</p>'}</details>
+  ${rv.length?`<details class="card"><summary><h2 style="flex:1">🗓 Weekly reviews<span class="ct">${rv.length}</span></h2></summary>${rv.slice().reverse().map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🗓')}</span><span class="tx">Week of ${esc(w.w.slice(1))}<small>${esc(w.note||'')}</small></span></div>`).join('')}</details>`:''}
+  <details class="card"><summary><h2 style="flex:1">🔀 Decisions<span class="ct">${(S.crossroads||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Write your lean. Tick when it's final. 30 XP.</p>${(S.crossroads||[]).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</details>
+  <details class="card"><summary><h2 style="flex:1">🚩 Red flags<span class="ct">${(S.bosses||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Tick one only when it's actually handled. 50 XP.</p>${(S.bosses||[]).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</details>
+  ${tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);return `<details class="card"><summary><h2 style="flex:1">📖 ${esc((S.tracks||{})[t]||'Chapters')}<span class="ct">${ch.filter(c=>c.done).length}/${ch.length}</span></h2></summary><p class="sub">Don't start a chapter until the last one's gate is met. 150 XP each.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div>${editing?addBox('chapters','','New chapter'):''}</details>`}).join('')}
+  <section class="card"><p class="sub">Rename or delete decisions, red flags and chapters.</p>${E}</section>
+  ${settings()}`}
+function settings(){const g={};(S.links||[]).forEach(l=>(g[l.g]=g[l.g]||[]).push(l));const[e0,e1]=eve();
+  const hours=(sel)=>Array.from({length:24},(_,h)=>h*60).concat([1440]).map(m=>`<option value="${m}" ${m===sel?'selected':''}>${hm(m)}</option>`).join('');
+  return `<details class="card" ${authStep?'open':''}><summary><h2 style="flex:1">⚙️ Settings, notes + backup</h2></summary>
+   ${acctCard()}
+   <h3 class="zh">⏱ Windows</h3><p class="sub">How many minutes of quests fit in one window.</p><input class="field" id="win" inputmode="numeric" value="${win()}" aria-label="Minutes per window">
+   <p class="sub" style="margin-top:10px">🌙 Evening window</p><div style="display:flex;gap:8px"><select class="field" id="eve0" aria-label="Evening starts">${hours(e0)}</select><select class="field" id="eve1" aria-label="Evening ends">${hours(e1)}</select></div>
+   <p class="note" style="margin-top:6px">☀️ The morning window is the 2 hrs after you stop your alarm (Shortcut) or your first check-in.</p>
+   <h3 class="zh">📝 Notes</h3><textarea class="field" id="notes" placeholder="Brain dump. Saves as you type.">${esc(S.notes||'')}</textarea>
+   <h3 class="zh">🔗 Links</h3>${Object.keys(g).map(k=>`<details style="margin:6px 0"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">${esc(k)} · ${g[k].length}</summary>${g[k].map(l=>/^https:\/\//.test(l.u||'')?`<a class="link" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)} ↗</b><small>${esc(l.d||l.u)}</small></a>`:`<div class="link"><b>${esc(l.t)}</b><small>${esc(l.u)}</small><button class="btn" style="margin-top:6px" data-a="copy" data-v="${esc(l.u)}">Copy</button></div>`).join('')}</details>`).join('')}
+   <form class="add" data-add="links" style="flex-direction:column"><input class="field" name="g" placeholder="Group"><input class="field" name="t" placeholder="Name"><input class="field" name="u" placeholder="https://… or a file path"><button class="btn">Add link</button></form>
+   <h3 class="zh">💾 Backup</h3><button class="btn pri" data-a="backup">Copy backup</button><p class="sub" style="margin-top:12px">Restore: paste a backup below, then tap Restore twice.</p><textarea class="field" id="restore" style="min-height:80px"></textarea><button class="btn" style="margin-top:8px" data-a="restore" id="rbtn">Restore</button>
+   <p class="note" style="margin-top:12px">Bigger changes: ask Claude. ${esc(CFG.syncNote)}</p></details>`}
+
+// ---------- sheets ----------
+function reflect(w){$('toast').classList.remove('show');const sh=$('sheet');sh.dataset.t=w.t;sh.dataset.feel='';
+  sh.innerHTML=`<div class="card" role="dialog" aria-label="Reflect"><h2>🏆 Pause. Enjoy it.</h2><p class="sub">${esc(w.t)}</p><b>How did it actually go?</b><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn" data-a="feel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="wnote" style="min-height:90px" placeholder="What worked? What would you do differently?"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Skip</button><button class="btn pri" style="flex:1" data-a="wsave">Save to Wins (+10 XP)</button></div></div>`;
+  sh.classList.add('show')}
+function capture(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Capture"><h2>＋ Catch it</h2><p class="sub">Don't sort it now. One thing per line. It waits in 📥 on the Hive tab.</p><textarea class="field" id="cap" style="min-height:110px" placeholder="Call the venue about Saturday…"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Cancel</button><button class="btn pri" style="flex:1" data-a="capsave">Save</button></div></div>`;
+  sh.classList.add('show');setTimeout(()=>{const c=$('cap');if(c)c.focus()},50)}
+
+// ---------- render ----------
+function layoutComb(){document.querySelectorAll('.comb').forEach(box=>{const zs=Z(),W=box.clientWidth,n=zs.length,cols=4,w=W/(cols+0.5),h=w*1.1547,rows=Math.ceil(n/cols);
   box.style.height=((rows-1)*0.75*h+h)+'px';
-  box.innerHTML=rs.map((r,i)=>{const row=Math.floor(i/cols),c=i%cols,p=rpct(r);
-    return `<button class="hex" style="${z.acc?`--acc:${z.acc};--acc2:${z.acc2};`:''}width:${w-4}px;height:${h-4}px;left:${c*w+(row%2?w/2:0)+2}px;top:${row*0.75*h+2}px" data-a="open" data-r="${r.id}" aria-label="${esc(r.name)} ${p}% done"><span class="honey" style="height:${p}%"></span><span class="lab"><span>${esc(r.icon)}</span><span>${esc(r.name)}</span><span>${p}%</span></span></button>`}).join('')})}
+  box.innerHTML=zs.map((z,i)=>{const row=Math.floor(i/cols),c=i%cols,st=zstats(z.id);
+    return `<button class="hex" style="${z.acc?`--acc:${z.acc};--acc2:${z.acc2};`:''}width:${w-4}px;height:${h-4}px;left:${c*w+(row%2?w/2:0)+2}px;top:${row*0.75*h+2}px" data-a="cell" data-r="${z.id}" aria-label="${esc(z.name)} ${st.p}% done"><span class="honey" style="height:${st.p}%"></span><span class="lab"><span>${esc(z.icon)}</span><span>${esc(z.name)}</span><span>${st.p}%</span></span></button>`}).join('')})}
 const ro=new ResizeObserver(()=>layoutComb());
 function render(){$('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${tab===k?'on':''}" data-a="tab" data-t="${k}"><span>${i}</span>${l}</button>`).join('');
-  $('donebar').classList.toggle('show',editing);document.body.classList.toggle('ed',editing);
-  $('app').innerHTML=({hive:vHive,quests:vQuests,journey:vJourney,links:vLinks,more:vMore}[tab]||vHive)();
-  ro.disconnect();const cs=document.querySelectorAll('.comb');if(cs.length){ro.observe($('app'));layoutComb()}
+  $('donebar').classList.toggle('show',editing);document.body.classList.toggle('ed',editing);$('fab').style.display=editing||!S.realms.length?'none':'';
+  $('app').innerHTML=({now:vNow,hive:vHive,journal:vJournal}[tab]||vNow)();
+  ro.disconnect();if(document.querySelector('.comb')){ro.observe($('app'));layoutComb()}
   const nt=$('notes');if(nt)nt.oninput=()=>{S.notes=nt.value;S.updated=Date.now();persist()}}
 
+// ---------- events ----------
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=el.dataset.c,i=el.dataset.i,r=el.dataset.r;
   if(a!=='restore'){const rb=$('rbtn');if(rb)rb.dataset.armed=''}
-  if(a==='swap'){const n=+el.dataset.n;commit(s=>{const q=todayList().slice(),p=nextPick(q);if(p)q[n]=p;s.today={d:dkey(),q}},'Swapped ↻');return}
-  if(a==='fill'){commit(s=>{const q=todayList().slice();while(q.length<3){const p=nextPick(q);if(!p)break;q.push(p)}s.today={d:dkey(),q}},'Picked 🎲');return}
-  if(a==='star'){e.stopPropagation();const R=find('realms',r),q=find('quests',i,r);if(!q.star&&!avail(R,q)){toast('🔒 Finish the step before this one first');return}commit(s=>{const q=find('quests',i,r);q.star=!q.star});return}
   if(a==='editon'){editing=true;render();return}
   if(a==='editoff'){editing=false;render();return}
-  if(a==='energy'){const v=el.dataset.v;commit(s=>{(s.checkin=s.checkin||{})[dkey()]=v;const q=todayList().slice(),dn=p=>{const x=find('quests',p[1],p[0]);return x&&x.done};s.today={d:dkey(),q:[...q.filter(p=>!dn(p)),...q.filter(dn)].slice(0,ENERGY[v][2])}},v==='r'?'Go easy. One thing today 💛':'Logged');return}
+  if(a==='capture'){capture();return}
+  if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Caught. Sort it later on Hive.');return}
+  if(a==='ibdel'){commit(s=>{s.inbox=(s.inbox||[]).filter(x=>x.id!==i)},'Deleted');return}
+  if(a==='energy'){const v=el.dataset.v;commit(s=>{(s.checkin=s.checkin||{})[dkey()]=v;if(!(s.wake&&s.wake.d===dkey()))s.wake={d:dkey(),m:nowMin(),src:'checkin'};const q=todayList().slice(),dn=p=>{const x=find('quests',p[1],p[0]);return x&&x.done};s.today={d:dkey(),q:[...q.filter(p=>!dn(p)),...q.filter(dn)].slice(0,ENERGY[v][2])}},v==='r'?'Go easy. One thing today 💛':'Logged');return}
   if(a==='reenergy'){commit(s=>{delete s.checkin[dkey()]});return}
+  if(a==='swap'){const n=+el.dataset.n;commit(s=>{const q=todayList().slice(),p=nextPick(q);if(p)q[n]=p;s.today={d:dkey(),q}},'Swapped ↻');return}
+  if(a==='fill'){commit(s=>{const q=todayList().slice();while(q.length<cap()){const p=nextPick(q);if(!p)break;q.push(p)}s.today={d:dkey(),q}},'Picked 🎲');return}
+  if(a==='star'){e.stopPropagation();const R=find('realms',r),q=find('quests',i,r);if(!q.star&&!avail(R,q)){toast(awake(R)?'🔒 Finish the step before this one first':'💤 Wake this path first');return}commit(s=>{const q=find('quests',i,r);q.star=!q.star});return}
+  if(a==='wake'){if(focusN()>=FOCUS){toast(`🎯 ${FOCUS} paths are already in focus. Put one to sleep first.`);return}commit(s=>{find('realms',i).focus=true},'Awake 🐝');return}
+  if(a==='sleep'){commit(s=>{find('realms',i).focus=false},'💤 Sleeping. Wake it anytime.');return}
   if(a==='rflag'){const v=el.dataset.v;commit(s=>{const R=find('realms',i);if(v==='boost')R.boost=R.boost>1?1:2;else R[v]=!R[v]});return}
   if(a==='up'){commit(s=>{const L=list('quests',r),x=L.findIndex(o=>o.id===i);if(x>0)[L[x-1],L[x]]=[L[x],L[x-1]]});return}
+  if(a==='hoff'){commit(s=>{find('habits',i).off=true},'📦 Archived. Bring it back anytime.');return}
+  if(a==='hon'){commit(s=>{delete find('habits',i).off});return}
   if(a==='feel'){const sh=$('sheet');sh.dataset.feel=el.dataset.v;sh.querySelectorAll('[data-a=feel]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(a==='wsave'){const sh=$('sheet'),w={id:uid(),d:dkey(),t:sh.dataset.t,feel:sh.dataset.feel,note:($('wnote')||{}).value||''};sh.classList.remove('show');commit(s=>{(s.wins=s.wins||[]).push(w)},'Saved to Wins 🏆');return}
   if(a==='wskip'||(a==='wskipbg'&&e.target===el)){$('sheet').classList.remove('show');return}
   if(a==='wskipbg')return;
-  if(a==='tab'){tab=el.dataset.t;lsSet(LK+':tab',tab);render();scrollTo(0,0)}
-  else if(a==='zone'){zsel=r;realm='all';lsSet(LK+':zsel',r);lsSet(LK+':realm','all');render()}
-  else if(a==='priv'){priv=!priv;lsSet(LK+':priv',priv?'1':'0');if(priv&&(zm(zsel)||{}).private){zsel='all';realm='all'}render()}
-  else if(a==='open'){const R0=S.realms.find(x=>x.id===r);zsel=R0?R0.z:'all';lsSet(LK+':zsel',zsel);tab='quests';realm=r;lsSet(LK+':realm',r);lsSet(LK+':tab',tab);render();scrollTo(0,0)}
-  else if(a==='realm'){realm=r;lsSet(LK+':realm',r);render()}
+  if(a==='rvfeel'){rvFeel=el.dataset.v;document.querySelectorAll('[data-a=rvfeel]').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(a==='rvsave'){const note=($('rvnote')||{}).value||'';commit(s=>{(s.reviews=s.reviews||[]).push({w:wkey(),d:dkey(),feel:rvFeel,note})},'Week reviewed 🗓');rvFeel='';return}
+  if(a==='tab'){tab=el.dataset.t;if(tab==='hive')cell='';lsSet(LK+':tab2',tab);lsSet(LK+':cell',cell);editing=false;render();scrollTo(0,0)}
+  else if(a==='cell'){cell=r||'';lsSet(LK+':cell',cell);editing=false;render();scrollTo(0,0)}
   else if(a==='toggle'){if(e.target.closest('input'))return;let w=null;
     commit(s=>{const it=find(c,i,r);it.done=!it.done;if(!it.done)return;
       if(c==='quests'){const R=find('realms',r);if(R.quests.every(q=>q.done))w={t:R.icon+' '+R.name+' — all done'};else if((it.xp||20)>=40)w={t:it.t}}
       else if(c==='chapters'||c==='bosses')w={t:it.t}});
     if(w)setTimeout(()=>reflect(w),700)}
-  else if(a==='habit')commit(s=>{const h=find('habits',i),k=pkey(h)();h.log=h.log||{};if(h.log[k])delete h.log[k];else h.log[k]=1});
+  else if(a==='habit'){const h=find('habits',i),k=pkey(h)(),n=h.steps||1,c0=((h.log||{})[k]||0);
+    commit(s=>{const h=find('habits',i);h.log=h.log||{};if(c0>=n)delete h.log[k];else h.log[k]=c0+1},c0<n&&c0+1<n?`${c0+1}/${n} ✓`:'')}
   else if(a==='del')commit(s=>{const L=list(c,r),x=L.findIndex(o=>o.id===i);if(x>-1)L.splice(x,1)},'Deleted');
-  else if(a==='delrealm')commit(s=>{s.realms=s.realms.filter(o=>o.id!==i);realm='all'},'Realm deleted');
+  else if(a==='delrealm')commit(s=>{s.realms=s.realms.filter(o=>o.id!==i)},'Deleted');
   else if(a==='undo')undo();
   else if(a==='copy'||a==='backup'){const v=a==='copy'?el.dataset.v:JSON.stringify(S);
-    (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast(a==='copy'?'Path copied':'Backup copied — paste it in a private note')).catch(()=>{if(a==='backup'){const t=$('restore');t.value=v;t.select();toast('Select-all + copy the box below')}else toast(v)})}
+    (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast(a==='copy'?'Copied':'Backup copied — paste it in a private note')).catch(()=>{if(a==='backup'){const t=$('restore');t.value=v;t.select();toast('Select-all + copy the box below')}else toast(v)})}
   else if(a==='restore'){let d;try{d=JSON.parse($('restore').value)}catch(x){toast('That backup isn\'t valid');return}if(!d||!Array.isArray(d.realms)){toast('That backup isn\'t valid');return}
     if(el.dataset.armed!=='1'){el.dataset.armed='1';el.textContent='Tap again to replace everything';return}
     commit(s=>{Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,d)},'Restored')}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.row[data-a],.hex')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const el=e.target;
-  if(el.id==='win'){const v=parseInt(el.value,10);if(v>0)commit(s=>{s.window=v},'Window set to '+fmin(v));return}
+  if(el.id==='win'){const v=parseInt(el.value,10);if(v>0)commit(s=>{s.window=v},'Window holds '+fmin(v));return}
+  if(el.id==='eve0'||el.id==='eve1'){const a=+$('eve0').value,b=+$('eve1').value;if(b>a)commit(s=>{s.eve=[a,b]},'Evening window '+hm(a)+'–'+hm(b));else toast('End has to be after start');return}
+  if(el.dataset&&el.dataset.mv){const id=el.dataset.mv,to=el.value;if(!to)return;commit(s=>{const it=(s.inbox||[]).find(x=>x.id===id),R=find('realms',to);if(!it||!R)return;R.quests.push({id:uid(),t:it.t,xp:20});s.inbox=s.inbox.filter(x=>x.id!==id)},'Moved ✓');return}
   if(!el.dataset||!el.dataset.e)return;const{c,i,r,e:f}=el.dataset;
   commit(s=>{const it=find(c,i,r);if(!it)return;if(f==='min'){const v=parseInt(el.value,10);if(v>0)it.min=v;else delete it.min;return}it[f]=f==='have'?(parseFloat(String(el.value).replace(/[$,]/g,''))||0):el.value})});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-add]');if(!f)return;e.preventDefault();const c=f.dataset.add,r=f.dataset.r;
   if(c==='links'){const v=n=>f.querySelector(`[name=${n}]`).value.trim();if(!v('t')||!v('u'))return;commit(s=>{(s.links=s.links||[]).push({id:uid(),g:v('g')||'Saved',t:v('t'),u:v('u')})},'Link added');return}
   const v=f.querySelector('input').value.trim();if(!v)return;
-  commit(s=>{if(c==='realms'){const m=v.match(/^(\S+)\s+(.+)$/),em=m&&/\p{Extended_Pictographic}/u.test(m[1]);const R={id:uid(),z:zsel!=='all'?zsel:'me',icon:em?m[1]:'⭐',name:em?m[2]:v,quests:[]};s.realms.push(R);realm=R.id}
+  commit(s=>{if(c==='realms'){const m=v.match(/^(\S+)\s+(.+)$/),em=m&&/\p{Extended_Pictographic}/u.test(m[1]);s.realms.push({id:uid(),z:f.dataset.z||cell||'me',icon:em?m[1]:'⭐',name:em?m[2]:v,quests:[]})}
     else if(c==='quests')list('quests',r).push({id:uid(),t:v,xp:20});
     else if(c==='habits')(s.habits=s.habits||[]).push({id:uid(),t:v,log:{}});
     else (s[c]=s[c]||[]).push({id:uid(),t:v,d:''})})});
@@ -352,7 +422,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 (async()=>{try{await new Promise((res,rej)=>{if(window.supabase)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';t.onload=res;t.onerror=rej;document.head.appendChild(t)});
   sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'lq-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const{data:{session}}=await sb.auth.getSession();user=session&&session.user;
-  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user,was=user&&user.id;user=u||null;if(ev==='PASSWORD_RECOVERY'){authStep='reset';tab='more'}if(user&&user.id!==was){if(authStep!=='reset')authStep='';pull()}if(!user)ref=null;render()});
+  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user,was=user&&user.id;user=u||null;if(ev==='PASSWORD_RECOVERY'){authStep='reset';tab='journal'}if(user&&user.id!==was){if(authStep!=='reset')authStep='';pull()}if(!user)ref=null;render()});
   render();if(user)pull();else status('Sign in to sync')}catch(x){status('📱 Offline — saved on this device');render()}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
