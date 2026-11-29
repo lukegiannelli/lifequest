@@ -9,6 +9,7 @@
 //   ?a=done&n=1       finish quest #1 of today's 3
 //   ?a=check&v=r      log today's energy: g (3 quests), y (2), r (1 + rest)
 //   ?a=habits         one line per habit still open (the Log habit Shortcut builds its menu from this)
+//   ?a=money&amt=1000&src=pay   log money in (src = any word from an income line's name)
 //   ?a=wake           start today's 2-hr morning window now (run it when the alarm is stopped)
 //   &p=1              include private zones (left out by default: lock-screen safe)
 //
@@ -145,6 +146,19 @@ Deno.serve(async (req) => {
     return (await save()) ? reply(`+5 XP ${ENERGY[v][0]} ${msg}`) : reply("⚠️ Couldn't save", 500);
   }
 
+  if (a === "money") {
+    const amt = parseFloat(get("amt").replace(/[$,]/g, "")), want = plain(get("src"));
+    const inc = (S.budget?.income || []) as any[];
+    if (!(amt > 0)) return reply("Say how much, e.g. amt=1000", 400);
+    const it = want ? inc.find((x: any) => plain(x.t).includes(want)) : inc[0];
+    if (!it) return reply(`No income line matching “${get("src")}”. Try: ${inc.map((x: any) => x.t).join(", ")}`, 404);
+    (S.budget.log = S.budget.log || []).push({ id: crypto.randomUUID().slice(0, 7), d: today, src: it.id, amt });
+    const h = (S.habits || []).find((x: any) => !x.off && !x.freq && /cash|money in/i.test(x.t));
+    if (h && !hdone(h, today)) (h.log = h.log || {})[today] = 1;
+    const month = S.budget.log.filter((x: any) => x.d.slice(0, 7) === today.slice(0, 7)).reduce((a: number, x: any) => a + (+x.amt || 0), 0);
+    return (await save()) ? reply(`💵 Logged $${amt.toLocaleString()} from ${it.t}. $${Math.round(month).toLocaleString()} in this month.`) : reply("⚠️ Couldn't save", 500);
+  }
+
   if (a === "wake") {
     const m = laMinutes();
     if (S.wake?.d === today) return reply("☀️ Morning window already started today");
@@ -154,5 +168,5 @@ Deno.serve(async (req) => {
     return (await save()) ? reply(`☀️ Morning window open until ${t}. Hard stuff first.`) : reply("⚠️ Couldn't save", 500);
   }
 
-  return reply("Unknown action. Use a=today, a=habits, a=habit, a=done, a=check or a=wake", 400);
+  return reply("Unknown action. Use a=today, a=habits, a=habit, a=done, a=check, a=money or a=wake", 400);
 });

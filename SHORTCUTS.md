@@ -72,6 +72,18 @@ Put it first in the morning nudge, so Today's list is already sized when it arri
 
 ---
 
+## 4b · Shortcut: "Money in" (10 seconds on payday)
+
+New Shortcut → **Money in**:
+
+1. **Choose from Menu**: `pay` · `tips` · `side` · `rent` (any word from one of your income lines)
+2. In each branch: **Ask for Input** (Number, "How much?") → **Get Contents of URL** `…/lq?a=money&src=pay&amt=` + Provided Input (use the matching word) · Header `x-lq-token`
+3. **Show Notification**: Contents of URL
+
+Run it when a paycheck lands, after a tip-out, or when a side gig pays. After a month the Money cell switches from estimates to your real averages.
+
+---
+
 ## 5 · Automation: Alarm starts your morning window
 
 Shortcuts → **Automation → ＋ → Alarm** → pick **Wake-Up** (or your usual alarm) → **Is Stopped** → **Run Immediately**.
@@ -98,6 +110,7 @@ That makes 😴 log itself. Pushups stay a tap, since no wearable reliably count
 | `?a=habits` | Habits still open, one per line (menu for Log habit) |
 | `?a=habit&h=push` | Check the habit whose name contains "push". Never un-checks. |
 | `?a=done&n=1` | Finish quest #1 of today's 3 |
+| `?a=money&amt=1000&src=pay` | Log money in (real income instead of estimates) |
 | `?a=wake` | Start today's 2-hr morning window (alarm automation) |
 | `?a=check&v=r` | Log today's energy (`g`/`y`/`r`). Shrinks Today's list to 3/2/1 |
 | `&p=1` | Include private zones |
