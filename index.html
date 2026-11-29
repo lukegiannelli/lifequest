@@ -14,7 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Life Quest">
 <title>Life Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap"></noscript>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin>
 <style>
 /* VOICE: warm, playful, a game you open daily — Luke's house style
    IDEA: a honeycomb you fill; each realm of life is a cell that fills with honey as quests get done
@@ -205,7 +208,7 @@ const E='<button class="elink" data-a="editon">✏️ Edit</button>';
 // ---------- rows ----------
 function qrow(q,r,showRealm){const R=S.realms.find(x=>x.id===r);
   if(editing)return `<div class="row edit"><input class="t" value="${esc(q.t)}" data-e="t" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Quest"><input class="t" style="width:64px;flex:none" inputmode="numeric" placeholder="min" value="${q.min||''}" data-e="min" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Minutes"><button class="ic" data-a="up" data-r="${r}" data-i="${q.id}" aria-label="Move up">↑</button><button class="ic" data-a="del" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Delete">🗑️</button></div>`;
-  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span>${avail(R,q)||q.star?`<button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Line up for Today">${q.star?'★':'☆'}</button>`:''}</div>`}
+  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.due&&!q.done?`<span class="min" style="${dleft(q.due)<0?'color:var(--warn);font-weight:700':''}">📅${dshortQ(q.due)}</span>`:''}${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span>${avail(R,q)||q.star?`<button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Line up for Today">${q.star?'★':'☆'}</button>`:''}</div>`}
 function trow(c,it,cls){
   if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(it.t)}" data-e="t" data-c="${c}" data-i="${it.id}">${'d' in it?`<input class="t" style="margin-top:6px" value="${esc(it.d)}" data-e="d" data-c="${c}" data-i="${it.id}">`:''}</span><button class="ic" data-a="del" data-c="${c}" data-i="${it.id}" aria-label="Delete">🗑️</button></div>`;
   return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${zm(it.z)?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
@@ -234,8 +237,11 @@ const dshow=iso=>new Date(iso+'T00:00').toLocaleDateString('en-US',{weekday:'sho
 function drow(x){const n=nextOf(x),k=dleft(n),rec=!!x.nth;
   if(editing)return `<div class="row edit"><input class="t" value="${esc(x.t)}" data-e="t" data-c="dates" data-i="${x.id}" aria-label="Date name">${rec?'':`<input class="t" type="date" style="width:150px;flex:none" value="${esc(x.d||'')}" data-e="d" data-c="dates" data-i="${x.id}" aria-label="Date">`}<button class="ic" data-a="del" data-c="dates" data-i="${x.id}" aria-label="Delete">🗑️</button></div>`;
   return `<div class="row ${x.done?'done':''}" ${rec?'style="cursor:default"':`tabindex="0" role="checkbox" aria-checked="${!!x.done}" data-a="toggle" data-c="dates" data-i="${x.id}"`}><span class="tick">${rec?'🔁':x.done?'✓':''}</span><span class="tx">${esc(x.t)}<small>${dshow(n)}${x.time?' · '+esc(x.time):''}${rec?` · every ${['','1st','2nd','3rd','4th'][+x.nth]} ${DOW[+x.dow]}`:''}</small></span><span class="xp" style="${k<0&&!x.done?'color:var(--warn);font-weight:700':''}">${x.done?'done':dlabel(k)}</span></div>`}
-function soonCard(){const L=(S.dates||[]).filter(x=>!x.done).map(x=>[x,dleft(nextOf(x))]).filter(([,k])=>k<=14).sort((a,b)=>a[1]-b[1]);
-  if(!L.length)return '';return `<section class="card"><h2>📅 Coming up<span class="ct">next 2 weeks</span></h2>${L.map(([x])=>drow(x)).join('')}</section>`}
+const dshortQ=iso=>new Date(iso+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function soonCard(){const L=(S.dates||[]).filter(x=>!x.done).map(x=>[dleft(nextOf(x)),()=>drow(x)])
+    .concat(S.realms.flatMap(r=>r.quests.filter(q=>q.due&&!q.done).map(q=>[dleft(q.due),()=>qrow(q,r.id,true)])))
+    .filter(([k])=>k<=14).sort((a,b)=>a[0]-b[0]);
+  if(!L.length)return '';return `<section class="card"><h2>📅 Coming up<span class="ct">next 2 weeks</span></h2>${L.slice(0,8).map(([,f])=>f()).join('')}${L.length>8?`<p class="note">+ ${L.length-8} more in the next 2 weeks</p>`:''}</section>`}
 function datesCard(){const D=(S.dates||[]).slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(nextOf(a)<nextOf(b)?-1:1));
   return `<details class="card" data-k="dates"><summary><h2 style="flex:1">📅 Dates<span class="ct">${D.filter(x=>!x.done).length} ahead</span></h2></summary><p class="sub">Deadlines and recurring things. Anything in the next 2 weeks shows on Now. Tap one to mark it done.</p>${D.map(drow).join('')}
    <form class="add" data-dadd="1" style="flex-wrap:wrap"><input placeholder="What's happening" aria-label="What" style="flex:1 1 160px"><input type="date" aria-label="When" style="flex:0 1 150px"><button class="btn pri">Add</button></form></details>`}
@@ -283,7 +289,7 @@ function vCell(id){const z=zm(id);if(!z){cell='';return vHive()}
   const rs=S.realms.filter(r=>r.z===id),foc=rs.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1),lists=rs.filter(r=>!isPath(r)),sleep=rs.filter(r=>isPath(r)&&!(r.focus&&stepOf(r)>-1)),st=zstats(id);
   return `<button class="btn" data-a="cell" data-r="">← Hive</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 14px"><i style="width:${st.p}%"></i></div>
    ${editing?(id==='money'?budgetCard():'')+rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
-   (id==='money'?budgetCard()+jarCard():'')+foc.map(realmCard).join('')+lists.map(realmCard).join('')+
+   (id==='money'?budgetCard()+jarCard():'')+foc.map(realmCard).join('')+eventCard(id)+lists.map(realmCard).join('')+
    (sleep.length?`<section class="card"><h2>💤 Sleeping paths<span class="ct">${focusN()}/${FOCUS} in focus</span></h2><p class="sub">Only ${FOCUS} paths can be in focus at once. Wake one when another finishes or sleeps.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Wake</button>`:''}</div>`).join('')}</section>`:'')+
    (rs.length?'':`<section class="card"><p class="sub">Nothing here yet.</p>${E}</section>`)}`}
 // ---------- Budget (Money cell) ----------
@@ -321,6 +327,12 @@ function budgetCard(){const b=S.budget;if(!b)return '';
    ${BSEC.map(([sec,l])=>`<details class="bsec" data-k="b-${sec}"><summary><span>${l}</span><span class="money">${tot(sec)}</span></summary>${(b[sec]||[]).map(it=>row(sec,it)).join('')}${editing?`<form class="add" data-badd="${sec}"><input placeholder="New ${esc(l.slice(3).toLowerCase())} item" aria-label="New item"><button class="btn pri">Add</button></form>`:''}</details>`).join('')}
    <p class="note" style="margin-top:8px">Tap any amount to change it. Yearly costs aren't in "Out"; they're the ≈/mo you set aside.</p>${editing?'':E}</section>`}
 const jt=j=>j.auto==='4mo'&&S.budget?Math.round(4*(bsum(S.budget.bills)+bsum(S.budget.spend))):+j.target||0;
+function eventCard(id){const T=(S.templates||[]).filter(t=>!t.z||t.z===id);if(!T.length||editing)return '';
+  return `<details class="card" data-k="evt-${id}"><summary><h2 style="flex:1">＋ New event<span class="ct">from a template</span></h2></summary><p class="sub">Name it and pick the date. Every step gets dated by its lead time, so deadlines show on Now 2 weeks ahead.</p>
+   <form class="add" data-evt="${id}" style="flex-direction:column"><input class="field" name="n" placeholder="Event name" aria-label="Event name"><input class="field" name="d" type="date" aria-label="Event date">
+   <select class="field" name="t" aria-label="Template">${T.map(t=>`<option value="${t.id}">${esc(t.icon+' '+t.name)}</option>`).join('')}</select>
+   ${T.some(t=>(t.addons||[]).length)?`<select class="field" name="a" aria-label="Add-on">${T.flatMap(t=>(t.addons||[]).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`)).join('')}<option value="">No add-on</option></select>`:''}
+   <button class="btn pri">Create event</button></form></details>`}
 function jarCard(){const sv=S.savings||[];if(!sv.length)return '';
   return `<section class="card"><h2>🍯 Honey jars<span class="ct">${fmt(sv.reduce((a,b)=>a+(+b.have||0),0))} / ${fmt(sv.reduce((a,b)=>a+jt(b),0))}</span></h2><p class="sub">${esc(CFG.jarHint)}</p>${sv.map(j=>`<div class="jar"><span>${esc(j.t)} <span class="money">of ${fmt(jt(j))+(j.auto?' (4 mo of real costs)':'')}</span></span><input inputmode="decimal" value="${+j.have||0}" data-e="have" data-c="savings" data-i="${j.id}" aria-label="${esc(j.t)} saved"><div class="bar"><i style="width:${Math.min(100,100*(+j.have||0)/(jt(j)||1))}%"></i></div></div>`).join('')}</section>`}
 function inboxCard(){const ib=S.inbox||[];if(!ib.length)return '';
@@ -432,7 +444,13 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset&&el.dataset.mv){const id=el.dataset.mv,to=el.value;if(!to)return;commit(s=>{const it=(s.inbox||[]).find(x=>x.id===id),R=find('realms',to);if(!it||!R)return;R.quests.push({id:uid(),t:it.t,xp:20});s.inbox=s.inbox.filter(x=>x.id!==id)},'Moved ✓');return}
   if(!el.dataset||!el.dataset.e)return;const{c,i,r,e:f}=el.dataset;
   commit(s=>{const it=find(c,i,r);if(!it)return;if(f==='min'){const v=parseInt(el.value,10);if(v>0)it.min=v;else delete it.min;return}it[f]=f==='have'?(parseFloat(String(el.value).replace(/[$,]/g,''))||0):el.value})});
-document.addEventListener('submit',e=>{const df=e.target.closest('form[data-dadd]');if(df){e.preventDefault();const[t,d]=df.querySelectorAll('input');if(!t.value.trim()||!d.value){toast('Add a name and a date');return}commit(s=>{(s.dates=s.dates||[]).push({id:uid(),t:t.value.trim(),d:d.value})},'📅 Added');return}
+document.addEventListener('submit',e=>{const ef=e.target.closest('form[data-evt]');if(ef){e.preventDefault();const v=n=>((ef.querySelector(`[name=${n}]`)||{}).value||'').trim(),nm=v('n'),dt=v('d');
+    if(!nm||!dt){toast('Add a name and a date');return}const T=(S.templates||[]).find(t=>t.id===v('t'));if(!T)return;const A=(T.addons||[]).find(a=>a.id===v('a'));
+    const add=(iso,n)=>{const d=new Date(iso+'T00:00');d.setDate(d.getDate()+n);return dkey(d)};
+    const steps=T.steps.concat(A?A.steps:[]).map(x=>({id:uid(),t:x.t,xp:x.xp||20,...(x.min?{min:x.min}:{}),due:add(dt,+x.off||0)})).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0);
+    const late=steps.filter(x=>dleft(x.due)<0).length;
+    commit(s=>{s.realms.push({id:uid(),z:ef.dataset.evt,icon:T.icon||'🎪',name:nm,event:dt,blurb:`${T.name}${A?' + '+A.name:''} · ${dshow(dt)}`,quests:steps});(s.dates=s.dates||[]).push({id:uid(),t:(T.icon||'🎪')+' '+nm,d:dt})},late?`⚠️ ${late} steps are already past their lead time`:'🎪 Event created');return}
+  const df=e.target.closest('form[data-dadd]');if(df){e.preventDefault();const[t,d]=df.querySelectorAll('input');if(!t.value.trim()||!d.value){toast('Add a name and a date');return}commit(s=>{(s.dates=s.dates||[]).push({id:uid(),t:t.value.trim(),d:d.value})},'📅 Added');return}
   const mi=e.target.closest('form[data-moneyin]');if(mi){e.preventDefault();const amt=parseFloat(String(mi.querySelector('input').value).replace(/[$,]/g,'')),src=mi.querySelector('select').value;if(!(amt>0))return;
     commit(s=>{(s.budget.log=s.budget.log||[]).push({id:uid(),d:dkey(),src,amt})},'💵 Logged '+fmt(amt));const H=(S.habits||[]).find(h=>!h.off&&/cash|money in/i.test(h.t)&&!h.freq);if(H&&!hdone(H,dkey()))commit(s=>{const h=find('habits',H.id);h.log=h.log||{};h.log[dkey()]=1});return}
   const bf=e.target.closest('form[data-badd]');if(bf){e.preventDefault();const v=bf.querySelector('input').value.trim();if(!v)return;commit(s=>{const k=bf.dataset.badd;(s.budget[k]=s.budget[k]||[]).push(k==='debts'?{id:uid(),t:v,left:0}:{id:uid(),t:v,amt:0})});return}
@@ -455,9 +473,10 @@ function acctCard(){
    <form data-auth="${up?'signup':'signin'}"><input class="field" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${esc(authEmail)}"><input class="field" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Password${up?' (8+ characters)':''}" aria-label="Password"><button class="btn pri">${up?'Create account':'Sign in'}</button></form>
    <button class="btn" data-a="${up?'authback':'tosignup'}">${up?'I already have an account':'First time? Create account'}</button>${up?'':' <button class="btn" data-a="forgot">Forgot password</button>'}${msg}</section>`}
 function cloudRef(){return{set:async d=>{const{error}=await sb.from('lifequest_state').upsert({user_id:user.id,data:d,updated_at:new Date().toISOString()});if(error)throw{code:/fetch|network/i.test(error.message||'')?'unavailable':'denied'}}}}
-let claimed=false;
+let claimed=false;const CLK='lq-claimed';
 async function pull(){if(!sb||!user)return;status('Syncing…');
-  if(!claimed){const{data:ok,error:ce}=await sb.rpc('lq_claim');if(ce){status('⚠️ Sync failed — saved on this device');return}if(!ok){ref=null;status('🔒 This account can\'t open this Life Quest');return}claimed=true}
+  if(!claimed&&lsGet(CLK)===user.id)claimed=true;
+  if(!claimed){const{data:ok,error:ce}=await sb.rpc('lq_claim');if(ce){status('⚠️ Sync failed — saved on this device');return}if(!ok){ref=null;status('🔒 This account can\'t open this Life Quest');return}claimed=true;lsSet(CLK,user.id)}
   const{data,error}=await sb.from('lifequest_state').select('data').eq('user_id',user.id).maybeSingle();
   if(error){status('⚠️ Sync failed — saved on this device');return}
   ref=cloudRef();
@@ -479,7 +498,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   else if(el.dataset.a==='tosignup'){authStep='signup';authMsg='';render()}
   else if(el.dataset.a==='forgot'){const f=document.querySelector('form[data-auth=signin] input');const em=(f&&f.value.trim())||authEmail;if(!em){authMsg='Type your email first.';render();return}
     const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authMsg=error?error.message:'Check your email for a reset link. It opens this app in your browser so you can set a new password.';render()}
-  else if(el.dataset.a==='signout'&&sb){claimed=false;await sb.auth.signOut();ref=null;S=clone(SEED);try{localStorage.removeItem(LK)}catch(x){}render();status('Signed out')}});
+  else if(el.dataset.a==='signout'&&sb){claimed=false;try{localStorage.removeItem(CLK)}catch(x){}await sb.auth.signOut();ref=null;S=clone(SEED);try{localStorage.removeItem(LK)}catch(x){}render();status('Signed out')}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&!dirty&&!writing)pull()});
 (async()=>{try{await new Promise((res,rej)=>{if(window.supabase)return res();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';t.onload=res;t.onerror=rej;document.head.appendChild(t)});
   sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'lq-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
