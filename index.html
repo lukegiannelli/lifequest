@@ -118,6 +118,8 @@ body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{
 .bsec{border-top:1px solid var(--line);padding:4px 0}.bsec summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;font-weight:700;list-style:none}.bsec summary::-webkit-details-marker{display:none}
 .brow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.brow>span:first-child{flex:1}.brow input{width:84px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);text-align:right;font-size:16px}.brow input.t{flex:1;width:auto;text-align:left}.brow input[type=date]{width:140px}.brow.ed{flex-wrap:wrap}.brow.ed input.t{flex-basis:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.fold{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-weight:600;color:var(--ink)}
+.fold .ct{font-weight:500}
 </style>
 </head>
 <body>
@@ -206,9 +208,9 @@ function list(c,r){return c==='quests'?S.realms.find(x=>x.id===r).quests:(S[c]=S
 const E='<button class="elink" data-a="editon">✏️ Edit</button>';
 
 // ---------- rows ----------
-function qrow(q,r,showRealm){const R=S.realms.find(x=>x.id===r);
+function qrow(q,r,showRealm,strip){const R=S.realms.find(x=>x.id===r);
   if(editing)return `<div class="row edit"><input class="t" value="${esc(q.t)}" data-e="t" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Quest"><input class="t" style="width:64px;flex:none" inputmode="numeric" placeholder="min" value="${q.min||''}" data-e="min" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Minutes"><button class="ic" data-a="up" data-r="${r}" data-i="${q.id}" aria-label="Move up">↑</button><button class="ic" data-a="del" data-c="quests" data-r="${r}" data-i="${q.id}" aria-label="Delete">🗑️</button></div>`;
-  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.due&&!q.done?`<span class="min" style="${dleft(q.due)<0?'color:var(--warn);font-weight:700':''}">📅${dshortQ(q.due)}</span>`:''}${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span>${avail(R,q)||q.star?`<button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Line up for Today">${q.star?'★':'☆'}</button>`:''}</div>`}
+  return `<div class="row ${q.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!q.done}" data-a="toggle" data-c="quests" data-r="${r}" data-i="${q.id}"><span class="tick">${q.done?'✓':''}</span><span class="tx">${esc(strip&&q.t.startsWith(strip+' · ')?q.t.slice(strip.length+3):q.t)}${showRealm?`<small>${esc(R.icon+' '+R.name)}${isPath(R)?' · step '+(R.quests.indexOf(q)+1)+'/'+R.quests.length:''}</small>`:''}${q.note?`<small>${esc(q.note)}</small>`:''}</span>${q.due&&!q.done?`<span class="min" style="${dleft(q.due)<0?'color:var(--warn);font-weight:700':''}">📅${dshortQ(q.due)}</span>`:''}${q.min?`<span class="min">⏱${fmin(+q.min)}</span>`:''}<span class="xp">${(q.xp||20)*(R.boost||1)} XP</span>${avail(R,q)||q.star?`<button class="ic ${q.star?'star':''}" data-a="star" data-r="${r}" data-i="${q.id}" aria-label="Line up for Today">${q.star?'★':'☆'}</button>`:''}</div>`}
 function trow(c,it,cls){
   if(editing)return `<div class="row edit"><span class="tx"><input class="t" value="${esc(it.t)}" data-e="t" data-c="${c}" data-i="${it.id}">${'d' in it?`<input class="t" style="margin-top:6px" value="${esc(it.d)}" data-e="d" data-c="${c}" data-i="${it.id}">`:''}</span><button class="ic" data-a="del" data-c="${c}" data-i="${it.id}" aria-label="Delete">🗑️</button></div>`;
   return `<div class="row ${cls||''} ${it.done?'done':''}" tabindex="0" role="checkbox" aria-checked="${!!it.done}" data-a="toggle" data-c="${c}" data-i="${it.id}"><span class="tick">${it.done?'✓':''}</span><span class="tx">${zm(it.z)?`<span class="tag">${esc(zm(it.z).icon+' '+zm(it.z).name)}</span>`:''}${esc(it.t)}${it.d?`<small>${esc(it.d)}</small>`:''}${c==='crossroads'?`<input class="field" style="margin-top:6px;min-height:40px" placeholder="Leaning toward…" value="${esc(it.choice||'')}" data-e="choice" data-c="crossroads" data-i="${it.id}">`:''}</span></div>`}
@@ -274,14 +276,33 @@ function pathView(r){const n=stepOf(r),done=r.quests.filter(q=>q.done);
   return `${done.length?doneFold(done,r):''}<p class="plab">👉 Next step · ${n+1} of ${r.quests.length}</p><div class="pnext">${qrow(r.quests[n],r.id)}</div>
   ${rest.length?`<p class="plab" style="color:var(--quiet)">Coming up</p>${rest.slice(0,2).map(lk).join('')}${rest.length>2?`<p class="note">+ ${rest.length-2} more locked</p>`:''}`:''}`}
 const doneFold=(done,r)=>`<details data-k="d-${r.id}"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✓ ${done.length} done — tap to see</summary>${done.map(q=>qrow(q,r.id)).join('')}</details>`;
+// Long lists: starred on top, then grouped by "Section · " prefix (or folded after 5), with rough price totals.
+const secOf=q=>{const m=q.t.match(/^(.{1,30}?) · /);return m?m[1]:''};
+function priceOf(q){const m=String(q.note||'').match(/\$([\d,]+)(?:\s*[–-]\s*\$?([\d,]+))?/);if(!m)return null;const a=+m[1].replace(/,/g,''),b=m[2]?+m[2].replace(/,/g,''):a;return[a,b]}
+function priceSum(qs){let lo=0,hi=0,n=0;qs.forEach(q=>{const p=priceOf(q);if(p){lo+=p[0];hi+=p[1];n++}});return n?{lo,hi,n}:null}
+const fmtRange=p=>p?(p.lo===p.hi?'≈'+fmt(p.lo):'≈'+fmt(p.lo)+'–'+fmt(p.hi).slice(1)):'';
+const fold=(k,label,body)=>`<details data-k="${k}"><summary class="note fold">${label}</summary>${body}</details>`;
+function listBody(r,open){if(editing||open.length<=7)return open.map(q=>qrow(q,r.id)).join('');
+  const st=open.filter(q=>q.star),rest=open.filter(q=>!q.star);
+  let out=st.length?`<p class="plab">⭐ Up next</p>${st.map(q=>qrow(q,r.id)).join('')}`:'';
+  const secs=[...new Set(rest.map(secOf))];
+  if(rest.filter(secOf).length>=rest.length/2&&secs.length>1){
+    out+=(st.length?`<p class="plab" style="color:var(--quiet)">Everything else</p>`:'')+secs.map(sc=>{const qs=rest.filter(q=>secOf(q)===sc),p=priceSum(qs);
+      return fold(`g-${r.id}-${sc}`,`<span>${esc(sc||'Other')}</span><span class="ct">${qs.length}${p?' · '+fmtRange(p):''}</span>`,qs.map(q=>qrow(q,r.id,false,sc)).join(''))}).join('')}
+  else{const show=st.length?0:5;out+=rest.slice(0,show).map(q=>qrow(q,r.id)).join('');
+    if(rest.length>show)out+=fold(`m-${r.id}`,`${show?'+ '+(rest.length-show)+' more':(rest.length+' more')} — tap to see`,rest.slice(show).map(q=>qrow(q,r.id)).join(''))}
+  return out}
+function shopCard(){const rs=S.realms.filter(r=>!isPath(r)&&r.quests.filter(q=>!q.done&&priceOf(q)).length>=5);if(!rs.length)return '';
+  return `<section class="card"><h2>🛒 Shopping<span class="ct">wishlist</span></h2><p class="sub">Not to-dos. Star the few you're actually buying next; they show up first.</p>${rs.map(r=>{const o=r.quests.filter(q=>!q.done),p=priceSum(o),st=o.filter(q=>q.star).length;
+    return `<button class="row" style="width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit" data-a="cell" data-r="${r.z}"><span class="tick">${esc(r.icon)}</span><span class="tx">${esc(r.name)}<small>${o.length} left${st?' · ⭐ '+st+' next':''}</small></span><span class="xp">${fmtRange(p)}</span></button>`}).join('')}</section>`}
 function realmCard(r){const head=`<h2>${editing?`<input class="t" style="width:64px" value="${esc(r.icon)}" data-e="icon" data-c="realms" data-i="${r.id}"><input class="t" value="${esc(r.name)}" data-e="name" data-c="realms" data-i="${r.id}">`:esc(r.icon+' '+r.name)}<span class="ct">${r.quests.filter(q=>q.done).length}/${r.quests.length}</span></h2>`;
   if(editing)return `<section class="card">${head}<input class="field" style="margin:8px 0" placeholder="Short description" value="${esc(r.blurb||'')}" data-e="blurb" data-c="realms" data-i="${r.id}">${r.quests.map(q=>qrow(q,r.id)).join('')}${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
    <div class="ed2"><button class="btn ${isPath(r)?'on':''}" data-a="rflag" data-v="path" data-i="${r.id}">🪜 Path</button><button class="btn ${r.boost>1?'on':''}" data-a="rflag" data-v="boost" data-i="${r.id}">❤️ 2× XP</button><button class="btn ${r.rest?'on':''}" data-a="rflag" data-v="rest" data-i="${r.id}">🛌 Rest</button></div>
    <label class="note">Move to cell <select class="field" style="min-height:40px" data-e="z" data-c="realms" data-i="${r.id}">${Z().map(z=>`<option value="${z.id}" ${z.id===r.z?'selected':''}>${esc(z.icon+' '+z.name)}</option>`).join('')}</select></label>
    <button class="btn" style="margin-top:8px" data-a="delrealm" data-i="${r.id}">Delete</button></section>`;
   const open=r.quests.filter(q=>!q.done),done=r.quests.filter(q=>q.done);
-  return `<section class="card">${head}${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>
-   ${isPath(r)?pathView(r):open.map(q=>qrow(q,r.id)).join('')+(done.length?doneFold(done,r):'')}
+  return `<section class="card">${head}${r.blurb?`<p class="sub">${esc(r.blurb)}</p>`:''}${(()=>{const p=priceSum(open);return p&&p.n>=5?`<p class="note">🛒 ${fmtRange(p)} left on ${p.n} priced items</p>`:''})()}<div class="bar" style="margin:6px 0 4px"><i style="width:${rpct(r)}%"></i></div>
+   ${isPath(r)?pathView(r):listBody(r,open)+(done.length?doneFold(done,r):'')}
    ${addBox('quests',r.id,isPath(r)?'New step (goes last)':'New quest')}
    <div style="display:flex;align-items:center">${isPath(r)&&stepOf(r)>-1?`<button class="elink" style="margin:10px auto 0 0" data-a="sleep" data-i="${r.id}">💤 Put to sleep</button>`:''}${E}</div></section>`}
 function zstats(z){const q=S.realms.filter(r=>r.z===z).flatMap(r=>r.quests),d=q.filter(x=>x.done).length;return{d,t:q.length,p:q.length?Math.round(100*d/q.length):0}}
@@ -342,18 +363,20 @@ function vHive(){if(!S.realms.length)return acctCard();if(cell)return vCell(cell
   const x=xpOf(S),L=lvlOf(x),allQ=S.realms.flatMap(r=>r.quests),dn=allQ.filter(q=>q.done).length,foc=S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1);
   return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1} · ${dn}/${allQ.length} quests done</div></div></div>
    <div class="fig comb" style="margin-top:14px"></div><p class="note">Each cell is a part of your life. It fills with honey as you finish things. Tap one to open it.</p></section>
-   ${inboxCard()}
+   ${inboxCard()}${shopCard()}
    <section class="card"><h2>🎯 In focus<span class="ct">${foc.length}/${FOCUS}</span></h2><p class="sub">Your awake paths and their next step.</p>${foc.map(r=>{const q=r.quests[stepOf(r)];return qrow(q,r.id,true)}).join('')||'<p class="note">No paths awake. Open a cell and tap Wake on one.</p>'}</section>`}
 
 // ---------- Journal ----------
+function openDone(c,k,word,cls){const L=S[c]||[];if(editing)return L.map(x=>trow(c,x,cls)).join('');const o=L.filter(x=>!x.done),d=L.filter(x=>x.done);
+  return (o.slice(0,5).map(x=>trow(c,x,cls)).join('')||`<p class="note">Nothing open. 🎉</p>`)+(o.length>5?fold(`${k}-more`,`+ ${o.length-5} more open — tap to see`,o.slice(5).map(x=>trow(c,x,cls)).join('')):'')+(d.length?fold(`${k}-done`,`✓ ${d.length} ${word} — tap to see`,d.map(x=>trow(c,x,cls)).join('')):'')}
 function vJournal(){const wk=wkey(),rv=(S.reviews||[]),done=rv.some(x=>x.w===wk),day=new Date().getDay(),due=!done&&(day===0||day===1);
   const tracks=[...new Set((S.chapters||[]).map(c=>c.z||'me'))];
   return `${due?`<section class="card"><h2>🗓 Sunday review</h2><p class="sub">Pause. How did this week actually go?</p><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn ${rvFeel===f?'on':''}" data-a="rvfeel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="rvnote" style="min-height:90px" placeholder="What worked? What drained you? What's one change for next week?"></textarea><p class="note" style="margin-top:8px">Then check 🎯 In focus on the Hive tab: are those still your 3?</p><button class="btn pri" style="width:100%;margin-top:8px" data-a="rvsave">Save review (+20 XP)</button></section>`:''}
   <details class="card" data-k="wins"><summary><h2 style="flex:1">🏆 Wins<span class="ct">${(S.wins||[]).length}</span></h2></summary>${(S.wins||[]).slice().reverse().slice(0,30).map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🏆')}</span><span class="tx">${esc(w.t)}<small>${esc(w.d)}${w.note?' · '+esc(w.note):''}</small></span></div>`).join('')||'<p class="note">Finish a big quest and you\'ll be asked how it went. It lands here.</p>'}</details>
   ${rv.length?`<details class="card" data-k="rv"><summary><h2 style="flex:1">🗓 Weekly reviews<span class="ct">${rv.length}</span></h2></summary>${rv.slice().reverse().map(w=>`<div class="row" style="cursor:default"><span>${esc(w.feel||'🗓')}</span><span class="tx">Week of ${esc(w.w.slice(1))}<small>${esc(w.note||'')}</small></span></div>`).join('')}</details>`:''}
   ${datesCard()}
-  <details class="card" data-k="dec"><summary><h2 style="flex:1">🔀 Decisions<span class="ct">${(S.crossroads||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Write your lean. Tick when it's final. 30 XP.</p>${(S.crossroads||[]).map(c=>trow('crossroads',c)).join('')}${addBox('crossroads','','New open decision')}</details>
-  <details class="card" data-k="red"><summary><h2 style="flex:1">🚩 Red flags<span class="ct">${(S.bosses||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Tick one only when it's actually handled. 50 XP.</p>${(S.bosses||[]).map(b=>trow('bosses',b,'boss')).join('')}${addBox('bosses','','New red flag')}</details>
+  <details class="card" data-k="dec"><summary><h2 style="flex:1">🔀 Decisions<span class="ct">${(S.crossroads||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Write your lean. Tick when it's final. 30 XP.</p>${openDone('crossroads','dec','decided')}${addBox('crossroads','','New open decision')}</details>
+  <details class="card" data-k="red"><summary><h2 style="flex:1">🚩 Red flags<span class="ct">${(S.bosses||[]).filter(c=>!c.done).length} open</span></h2></summary><p class="sub">Tick one only when it's actually handled. 50 XP.</p>${openDone('bosses','red','handled','boss')}${addBox('bosses','','New red flag')}</details>
   ${tracks.map(t=>{const ch=S.chapters.filter(c=>(c.z||'me')===t),cur=ch.findIndex(c=>!c.done);return `<details class="card" data-k="ch-${t}"><summary><h2 style="flex:1">📖 ${esc((S.tracks||{})[t]||'Chapters')}<span class="ct">${ch.filter(c=>c.done).length}/${ch.length}</span></h2></summary><p class="sub">Don't start a chapter until the last one's gate is met. 150 XP each.</p><div class="tl">${ch.map((c,i)=>trow('chapters',c)+(i===cur&&!editing?'<p class="note" style="margin:0 0 6px 40px">◀ you are here</p>':'')).join('')}</div>${editing?addBox('chapters','','New chapter'):''}</details>`}).join('')}
   <section class="card"><p class="sub">Rename or delete decisions, red flags and chapters.</p>${E}</section>
   ${settings()}`}
