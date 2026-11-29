@@ -4,7 +4,7 @@
 // Every request needs the LQ_TOKEN secret, sent as the `x-lq-token` header
 // (or `?t=` in the URL). Plain-text replies, so Shortcuts can show them as-is.
 //
-//   ?a=today          today's 3 quests + habits still open (for the morning nudge)
+//   ?a=today          energy, dates in the next 3 days, today's quests + habits still open (morning nudge)
 //   ?a=habit&h=push   check off the habit whose name contains "push" (never un-checks)
 //   ?a=done&n=1       finish quest #1 of today's 3
 //   ?a=check&v=r      log today's energy: g (3 quests), y (2), r (1 + rest)
@@ -57,6 +57,19 @@ function laMinutes(): number {
   return (+p.hour % 24) * 60 + +p.minute;
 }
 
+// Dates: one-off {d} or recurring nth weekday of the month {nth, dow}.
+function nextOf(x: any, d: Date): string {
+  if (!x.nth) return x.d;
+  for (let m = 0; m < 3; m++) {
+    const c = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1));
+    while (c.getUTCDay() !== +x.dow) c.setUTCDate(c.getUTCDate() + 1);
+    c.setUTCDate(c.getUTCDate() + 7 * (+x.nth - 1));
+    if (c >= d) return dkey(c);
+  }
+  return x.d || dkey(d);
+}
+const daysUntil = (iso: string, d: Date) => Math.round((Date.parse(iso + "T00:00:00Z") - d.getTime()) / 864e5);
+
 // Same rule as the app: keep today's list if it was set today, else the first starred, unfinished, unlocked quests (up to the energy cap).
 function todayList(S: any, today: string): [string, string][] {
   if (S.today && S.today.d === today) return S.today.q;
@@ -97,8 +110,12 @@ Deno.serve(async (req) => {
     }).filter(Boolean);
     const open = (S.habits || []).filter((h: any) => !h.off && shown(h) && !hdone(h, pkey(h, d))).map((h: any) => h.t);
     const e = ENERGY[(S.checkin || {})[today]];
+    const soon = (S.dates || []).filter((x: any) => !x.done).map((x: any) => [x, daysUntil(nextOf(x, d), d)] as [any, number])
+      .filter(([, k]) => k >= 0 && k <= 3).sort((x, y) => x[1] - y[1])
+      .map(([x, k]) => `📅 ${k === 0 ? "Today" : k === 1 ? "Tomorrow" : `In ${k} days`}: ${x.t}`);
     return reply([
       e ? `${e[0]} ${e[1]}` : "❔ No energy check-in yet",
+      ...soon,
       lines.length ? `🍯 Today's ${cap(S, today)}\n` + lines.join("\n") : "🍯 No quests picked — star some in Life Quest",
       open.length ? "\n⏳ Habits: " + open.join(" · ") : "\n🔥 All habits done",
     ].join("\n"));
