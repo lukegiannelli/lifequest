@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#15130f">
+<meta name="theme-color" content="#0f130e">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
@@ -121,38 +121,47 @@ body.ed{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body.ed #toast{
 .fold{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-weight:600;color:var(--ink)}
 .fold .ct{font-weight:500}
 
-/* ---- Skills look: angled outer menu, chunky tiles, glowing trees ---- */
-nav{background:#16130e;border-top:0;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-nav button{transform:skewX(-14deg);border-radius:3px;background:#2a241b;color:#cfc4b0;font:800 13px/1 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-style:italic;min-height:50px;transition:transform .12s}
-nav button>*{display:block;transform:skewX(14deg)}nav button span{font-size:16px;margin-bottom:4px;font-style:normal}
-nav button.on{background:var(--acc);color:#16130e;box-shadow:4px 4px 0 var(--warn);transform:skewX(-14deg) translateY(-3px)}
-.slab{display:inline-block;margin:18px 0 10px;padding:6px 14px;background:#16130e;color:#fff;font:800 14px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-style:italic;transform:skewX(-12deg);box-shadow:4px 4px 0 var(--acc)}
+/* ---- Zen mind garden ---- */
+:root{--bg:light-dark(#f2eee2,#0f130e);--card:light-dark(#fbf9f1,#171c15);--ink:light-dark(#2c3526,#e8ecdf);--quiet:light-dark(#6f7a66,#9aa58f);--line:light-dark(#dfe2d0,#2c3427);--acc:#d9a441;--acc2:#f0cd7a;--comb:light-dark(#e8ebdc,#222a1e);--moss:light-dark(#5f7f4c,#8fb07a);--warn:#c9785a}
+body{background:var(--bg) radial-gradient(1200px 600px at 80% -10%,color-mix(in srgb,var(--moss) 14%,transparent),transparent 70%) fixed}
+.card{border-radius:20px;box-shadow:0 1px 0 var(--line),0 8px 24px -18px color-mix(in srgb,var(--moss) 60%,transparent)}
+nav{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+nav button{border-radius:26px;background:none;color:var(--quiet);font:600 12px/1 'DM Sans',sans-serif;letter-spacing:.02em;min-height:52px;transition:background .25s,color .25s}
+nav button span{display:block;font-size:20px;margin-bottom:4px}
+nav button.on{background:var(--comb);color:var(--moss);font-weight:800}
+.slab{display:block;margin:20px 2px 10px;font:600 13px 'DM Sans',sans-serif;color:var(--moss);letter-spacing:.14em;text-transform:uppercase}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 12px 12px;min-height:132px;border:3px solid var(--tc);border-radius:10px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 5px 0 var(--tc);font:inherit;overflow:hidden;transition:transform .1s}
-.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tc)}
-.tile .ti{font-size:34px;line-height:1}.tile b{font:900 16px/1.1 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
-.tile .tl{position:absolute;top:10px;right:-4px;background:var(--tc);color:#16130e;font:900 11px 'DM Sans',sans-serif;padding:3px 10px 3px 8px;transform:skewX(-14deg)}
-.tile .tm{font-size:12px;color:var(--quiet)}.tile .tb{margin-top:auto;width:100%;height:7px;border-radius:4px;background:var(--comb);overflow:hidden}.tile .tb i{display:block;height:100%;background:var(--tc)}
-.seg{display:flex;gap:8px;margin:0 0 12px}.seg button{flex:1;min-height:42px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:800 13px 'DM Sans',sans-serif;text-transform:uppercase;transform:skewX(-10deg);border-radius:3px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
-.tree{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:0 -16px 12px;padding-left:16px;padding-right:16px}
-.branch{flex:0 0 46%;min-width:150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:0;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;padding:10px 8px 12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 14px 14px;min-height:136px;border:1px solid var(--line);border-radius:26px 26px 26px 8px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,var(--card)),var(--card) 60%);color:var(--ink);text-align:left;cursor:pointer;font:inherit;overflow:hidden;transition:transform .2s}
+.tile:active{transform:scale(.97)}
+.tile .ti{font-size:32px;line-height:1}.tile b{font:700 16px/1.15 'DM Sans',sans-serif;margin-top:8px}
+.tile .tl{position:absolute;top:12px;right:12px;color:var(--tc);font:800 11px 'DM Sans',sans-serif;letter-spacing:.06em}
+.tile .tm{font-size:12px;color:var(--quiet)}.tile .tb{margin-top:auto;width:100%;height:6px;border-radius:6px;background:var(--comb);overflow:hidden}.tile .tb i{display:block;height:100%;background:var(--tc);border-radius:6px}
+.seg{display:flex;gap:6px;margin:0 0 12px;padding:4px;background:var(--comb);border-radius:24px}.seg button{flex:1;min-height:40px;border:0;background:none;color:var(--quiet);font:700 13px 'DM Sans',sans-serif;border-radius:20px;cursor:pointer}.seg button.on{background:var(--card);color:var(--moss);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tree{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 16px;margin:0 -16px 12px}
+.branch{flex:0 0 46%;min-width:150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:28px 28px 18px 18px;padding:14px 8px 14px;position:relative}
 .branch.bench{opacity:.6}
-.bh{text-align:center;margin-bottom:8px}.bh span{font-size:22px;display:block}.bh b{display:block;font:800 13px/1.15 'DM Sans',sans-serif;text-transform:uppercase}.bh small{color:var(--quiet);font-size:11px}
-.node{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:4px 2px;cursor:pointer;color:var(--ink);font:inherit;width:100%}
-.node .gem{width:50px;height:50px;display:grid;place-items:center;font-size:22px;border-radius:12px;transform:rotate(45deg);border:3px solid var(--line);background:var(--comb)}
-.node .gem>span{transform:rotate(-45deg);line-height:1}
-.node .nl{font-size:11.5px;line-height:1.2;text-align:center;max-width:140px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
-.node.next .gem{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 30%,transparent),0 0 16px var(--tc);animation:glow 2.4s ease-in-out infinite}
-.node.next .nl{font-weight:700}.node.star .gem{border-color:var(--acc)}
-.node.later{opacity:.55}.node.lock{opacity:.35}.node.lock .gem{border-style:dashed}
-@keyframes glow{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 15%,transparent),0 0 6px var(--tc)}}
-@media (prefers-reduced-motion:reduce){.node.next .gem{animation:none}}
-.branch .link{display:block;width:3px;height:14px;background:var(--line);border-radius:2px}
-.dchip{font:700 11px 'DM Sans',sans-serif;color:var(--quiet);background:var(--comb);border:0;border-radius:20px;padding:5px 10px;margin:4px 0 8px;cursor:default}.dchip.more{cursor:pointer;margin-top:10px;color:var(--ink)}
-.hero{margin:0 0 14px;padding:16px 16px 14px;border-radius:12px;background:#16130e;color:#fff;border-left:8px solid var(--tc);box-shadow:5px 5px 0 var(--tc)}
-.hero .hk{margin:0;font:900 12px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-style:italic;color:var(--tc)}
-.hero h2{margin:6px 0 4px;font-size:20px;line-height:1.25;color:#fff}.hero .hs{margin:0 0 12px;color:#cfc4b0;font-size:13px}
-.hero .hb{display:flex;gap:8px;flex-wrap:wrap}.hero .btn{min-height:46px}.hero .btn:not(.pri){background:#2a241b;color:#fff;border-color:#3a3328}
+.bh{text-align:center;margin-bottom:6px}.bh span{font-size:22px;display:block}.bh b{display:block;font:700 13px/1.2 'DM Sans',sans-serif}.bh small{color:var(--quiet);font-size:11px}
+.node{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:2px;cursor:pointer;color:var(--ink);font:inherit;width:100%;position:relative}
+.node .gem{width:52px;height:52px;display:grid;place-items:center;font-size:24px;border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;border:2px solid var(--line);background:var(--comb);transition:transform .3s}
+.node .gem>span{line-height:1}
+.node .nl{font-size:11.5px;line-height:1.25;text-align:center;max-width:140px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.node.next .gem{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 20%,var(--card));box-shadow:0 0 0 5px color-mix(in srgb,var(--tc) 14%,transparent);animation:breathe 4s ease-in-out infinite}
+.node.next .nl{font-weight:700}
+.node.next::before{content:'🐝';position:absolute;top:-6px;right:calc(50% - 40px);font-size:16px;animation:hover 3s ease-in-out infinite}
+.node.next~.node.next::before{content:none}
+.node.later{opacity:.6}.node.lock{opacity:.4}.node.lock .gem{border-style:dashed;background:none}
+@keyframes breathe{50%{transform:scale(1.06);box-shadow:0 0 0 9px color-mix(in srgb,var(--tc) 6%,transparent)}}
+@keyframes hover{50%{transform:translate(3px,-4px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.node.next .gem,.node.next::before{animation:none}}
+.branch .link{display:block;width:3px;height:16px;background:color-mix(in srgb,var(--moss) 45%,transparent);border-radius:3px}
+.dchip{font:600 11px 'DM Sans',sans-serif;color:var(--moss);background:color-mix(in srgb,var(--moss) 12%,transparent);border:0;border-radius:20px;padding:5px 11px;margin:2px 0 10px;cursor:default}.dchip.more{cursor:pointer;margin-top:12px;color:var(--ink);background:var(--comb)}
+.hero{margin:0 0 14px;padding:18px 18px 16px;border-radius:26px 26px 26px 10px;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 22%,var(--card)),var(--card));border:1px solid var(--line)}
+.hero .hk{margin:0;font:700 12px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--moss)}
+.hero h2{margin:8px 0 4px;font-size:21px;line-height:1.3}.hero .hs{margin:0 0 14px;color:var(--quiet);font-size:13px}
+.hero .hb{display:flex;gap:8px;flex-wrap:wrap}.hero .btn{min-height:46px}
+.btn.pri{background:var(--moss);color:#fff;border-color:var(--moss)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.links .btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;min-height:40px}
+.prop{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:6px}.prop .t{width:100%}
 </style>
 </head>
 <body>
@@ -180,7 +189,7 @@ const pkey=h=>h.freq==='month'?mkey:h.freq==='week'?wkey:dkey;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const fmt=n=>'$'+Math.round(+n||0).toLocaleString();
-const TABS=[['now','▶','Today'],['hive','✦','Skills'],['journal','✎','Log']];
+const TABS=[['now','🌤️','Today'],['hive','🌿','Garden'],['journal','📓','Journal']];
 let S; try{S=JSON.parse(lsGet(LK))}catch(e){}
 if(!S||!S.realms)S=clone(SEED);
 // Drop broken entries (null lists/quests/items) so one bad row can't blank whole screens.
@@ -300,7 +309,7 @@ function vNow(){if(!S.realms.length)return acctCard();
   const tl=todayList(),tq=tl.map(([r,i],n)=>[find('quests',i,r),r,n]).filter(([q])=>q);
   const e=energy(),k=cap(),mins=tl.reduce((a,p)=>a+qmin(p),0),untimed=tq.filter(([q])=>!q.done&&!(+q.min)).length;
   const hero=editing?null:tq.find(([q])=>!q.done),HR=hero&&find('realms',hero[1]);
-  return energyCard()+(hero?`<section class="hero" style="--tc:${tcol(HR.z)}"><p class="hk">▶ Next move</p><h2>${esc(hero[0].t)}</h2><p class="hs">${esc(HR.icon+' '+HR.name)}${hero[0].min?' · ⏱ '+fmin(+hero[0].min):''} · ${(hero[0].xp||20)*(HR.boost||1)} XP</p><div class="hb"><button class="btn pri" data-a="toggle" data-c="quests" data-r="${hero[1]}" data-i="${hero[0].id}">✓ Done</button>${!hero[0].done?`<button class="btn" data-a="swap" data-n="${hero[2]}">↻ Something else</button>`:''}</div></section>`:'')+`<section class="card today"><h2>${hero?'Also today':`Today's ${k}`}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2>
+  return energyCard()+(hero?`<section class="hero" style="--tc:${tcol(HR.z)}"><p class="hk">🐝 Next move</p><h2>${esc(hero[0].t)}</h2><p class="hs">${esc(HR.icon+' '+HR.name)}${hero[0].min?' · ⏱ '+fmin(+hero[0].min):''} · ${(hero[0].xp||20)*(HR.boost||1)} XP</p><div class="hb"><button class="btn pri" data-a="toggle" data-c="quests" data-r="${hero[1]}" data-i="${hero[0].id}">✓ Done</button>${!hero[0].done?`<button class="btn" data-a="swap" data-n="${hero[2]}">↻ Something else</button>`:''}</div></section>`:'')+`<section class="card today"><h2>${hero?'Also today':`Today's ${k}`}<span class="ct">${tq.filter(([q])=>q.done).length}/${tq.length} done</span></h2>
    <p class="sub">${winLine()}</p>${e?`<p class="note">${ENERGY[e][0]} ${ENERGY[e][1]} · <button class="lnk" data-a="reenergy">change</button></p>`:''}
    ${tq.filter(t=>t!==hero).map(([q,r,n])=>`<div class="tq">${qrow(q,r,true)}${!q.done&&!editing?`<button class="ic" data-a="swap" data-n="${n}" aria-label="Swap for another quest">↻</button>`:''}</div>`).join('')}
    ${tl.length<k?`<button class="btn" data-a="fill" style="margin-top:8px">🎲 ${tl.length?'Add one':`Pick ${k} for me`}</button>`:''}
@@ -347,7 +356,7 @@ function realmCard(r){const head=`<h2>${editing?`<input class="t" style="width:6
 function zstats(z){const q=S.realms.filter(r=>r.z===z).flatMap(r=>r.quests),d=q.filter(x=>x.done).length;return{d,t:q.length,p:q.length?Math.round(100*d/q.length):0}}
 function vCell(id){const z=zm(id);if(!z){cell='';return vHive()}
   const rs=S.realms.filter(r=>r.z===id),foc=rs.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1),lists=rs.filter(r=>!isPath(r)),sleep=rs.filter(r=>isPath(r)&&!(r.focus&&stepOf(r)>-1)),st=zstats(id);
-  return `<button class="btn" data-a="cell" data-r="">← All trees</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">LV ${tlvl(st.d)} · ${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 10px"><i style="width:${st.p}%"></i></div>${editing?'':`<div class="seg"><button class="${treeMode!=='list'?'on':''}" data-a="tmode" data-v="tree">🌳 Tree</button><button class="${treeMode==='list'?'on':''}" data-a="tmode" data-v="list">📋 List + edit</button></div>`}
+  return `<button class="btn" data-a="cell" data-r="">← Garden</button><h2 class="cellh">${esc(z.icon+' '+z.name)}<span class="ct">LV ${tlvl(st.d)} · ${st.d}/${st.t}</span></h2><div class="bar" style="margin:0 0 10px"><i style="width:${st.p}%"></i></div>${editing?'':`<div class="seg"><button class="${treeMode!=='list'?'on':''}" data-a="tmode" data-v="tree">🌳 Tree</button><button class="${treeMode==='list'?'on':''}" data-a="tmode" data-v="list">📋 List + edit</button></div>`}
    ${!editing&&treeMode!=='list'?vTree(id)+(id==='money'?budgetCard()+jarCard():'')+eventCard(id):editing?(id==='money'?budgetCard():'')+rs.map(realmCard).join('')+`<section class="card"><h2>New list</h2><p class="sub">Name it with an emoji first. Tap 🪜 Path on it to make it step-by-step.</p>${addBox('realms','','e.g. 🎸 Guitar',id)}</section>`:
    (id==='money'?budgetCard()+jarCard():'')+foc.map(realmCard).join('')+eventCard(id)+lists.map(realmCard).join('')+
    (sleep.length?`<section class="card"><h2>🪑 Paths on the bench<span class="ct">${focusN()}/${FOCUS} equipped</span></h2><p class="sub">Only ${FOCUS} paths can be equipped at once. Equip one when another finishes or goes to the bench.</p>${sleep.map(r=>`<div class="row" style="cursor:default"><span class="tx">${esc(r.icon+' '+r.name)}<small>${stepOf(r)<0?'🏆 complete':'next: '+esc(r.quests[stepOf(r)].t)}</small></span><span class="xp">${rpct(r)}%</span>${stepOf(r)>-1?`<button class="btn" data-a="wake" data-i="${r.id}">Equip</button>`:''}</div>`).join('')}</section>`:'')+
@@ -398,15 +407,15 @@ function jarCard(){const sv=S.savings||[];if(!sv.length)return '';
 function inboxCard(){const ib=S.inbox||[];if(!ib.length)return '';
   const opts=Z().map(z=>{const rs=S.realms.filter(r=>r.z===z.id);return rs.length?`<optgroup label="${esc(z.icon+' '+z.name)}">${rs.map(r=>`<option value="${r.id}">${esc(r.icon+' '+r.name)}</option>`).join('')}</optgroup>`:''}).join('');
   return `<section class="card"><h2>📥 To sort<span class="ct">${ib.length}</span></h2><p class="sub">Things you caught with ＋. Pick where each one lives.</p>${ib.map(it=>`<div class="row" style="cursor:default;flex-wrap:wrap"><span class="tx">${esc(it.t)}<small>${esc(it.d)}</small></span><button class="ic" data-a="ibdel" data-i="${it.id}" aria-label="Delete">🗑️</button><select class="field" style="min-height:40px;flex-basis:100%" data-mv="${it.id}" aria-label="Move to"><option value="">Move to…</option>${opts}</select></div>`).join('')}</section>`}
-const TCOL=['#f2b632','#e0634a','#4fb286','#5b8def','#b06ad9','#e88a3c','#3bb3c3','#d94f8c'];
+const TCOL=['#c99a3e','#b9775c','#6f9a5b','#6f97ad','#9483b8','#a8895a','#5d9a8c','#c08a9c'];
 const tcol=id=>{const z=zm(id),k=Z().findIndex(x=>x.id===id);return (z&&z.acc)||TCOL[(k<0?0:k)%TCOL.length]};
 const tlvl=d=>Math.floor(d/5)+1;
 function vHive(){if(!S.realms.length)return acctCard();if(cell)return vCell(cell);
   const x=xpOf(S),L=lvlOf(x),foc=S.realms.filter(r=>isPath(r)&&r.focus&&stepOf(r)>-1);
   return `<section class="card"><div class="lvl"><div class="big">${L.n}</div><b>${esc(L.rank)}</b><div><div class="bar"><i style="width:${Math.min(100,100*(x-L.lo)/(L.hi-L.lo))}%"></i></div><div class="note">${x} XP · ${L.hi-x} to level ${L.n+1}</div></div></div></section>
-   <h2 class="slab">Pick a skill tree</h2>
+   <h2 class="slab">Your garden</h2>
    <div class="tiles">${Z().map(z=>{const st=zstats(z.id),nx=S.realms.filter(r=>r.z===z.id).reduce((a,r)=>a+r.quests.filter(q=>q.star&&!q.done).length,0);
-     return `<button class="tile" style="--tc:${tcol(z.id)}" data-a="cell" data-r="${z.id}"><span class="ti">${esc(z.icon)}</span><b>${esc(z.name)}</b><span class="tl">LV ${tlvl(st.d)}</span><span class="tm">${st.d}/${st.t} skills${nx?` · ⭐ ${nx} next`:''}</span><span class="tb"><i style="width:${st.p}%"></i></span></button>`}).join('')}</div>
+     return `<button class="tile" style="--tc:${tcol(z.id)}" data-a="cell" data-r="${z.id}"><span class="ti">${esc(z.icon)}</span><b>${esc(z.name)}</b><span class="tl">LV ${tlvl(st.d)}</span><span class="tm">🌸 ${st.d} of ${st.t}${nx?` · 🐝 ${nx} next`:''}</span><span class="tb"><i style="width:${st.p}%"></i></span></button>`}).join('')}</div>
    ${inboxCard()}${shopCard()}
    <section class="card"><h2>🎯 Equipped paths<span class="ct">${foc.length}/${FOCUS}</span></h2><p class="sub">Step-by-step paths you're running now, and their next step.</p>${foc.map(r=>{const q=r.quests[stepOf(r)];return qrow(q,r.id,true)}).join('')||'<p class="note">None equipped. Open a tree and tap Equip on a path.</p>'}</section>`}
 // ---------- Skill tree ----------
@@ -415,21 +424,21 @@ const short=t=>{let x=String(t).replace(/^(\p{Extended_Pictographic}️?\s*)/u,'
 function branch(r){const path=isPath(r),aw=awake(r),st=stepOf(r),done=r.quests.filter(q=>q.done).length,open=r.quests.filter(q=>!q.done);
   const vis=path?open.slice(0,4):[...open.filter(q=>q.star),...open.filter(q=>!q.star)].slice(0,6),more=open.length-vis.length;
   const node=q=>{const k=r.quests.indexOf(q),lock=path&&(!aw||k!==st),next=!lock&&(path||q.star||open.indexOf(q)<3);
-    return `<button class="node ${lock?'lock':next?'next':'later'} ${q.star?'star':''}" data-a="node" data-r="${r.id}" data-i="${q.id}" aria-label="${esc(q.t)}"><span class="gem"><span>${lock?'🔒':esc(emo(q.t)||r.icon)}</span></span><span class="nl">${esc(short(q.t))}</span></button>`};
+    return `<button class="node ${lock?'lock':next?'next':'later'} ${q.star?'star':''}" data-a="node" data-r="${r.id}" data-i="${q.id}" aria-label="${esc(q.t)}"><span class="gem"><span>${lock?'🌰':next?(esc(emo(q.t))||'🌿'):'🌱'}</span></span><span class="nl">${esc(short(q.t))}</span></button>`};
   return `<div class="branch ${path&&!aw?'bench':''}"><div class="bh"><span>${esc(r.icon)}</span><b>${esc(r.name)}</b><small>${done}/${r.quests.length}${r.boost>1?' · 2× XP':''}</small></div>
-   ${done?`<div class="dchip">✓ ${done} learned</div>`:''}
+   ${done?`<div class="dchip">🌸 ${done} bloomed</div>`:''}
    ${path&&!aw?`<p class="note" style="text-align:center">On the bench</p><button class="btn" data-a="wake" data-i="${r.id}">Equip</button>`:''}
    ${vis.map(node).join('<i class="link"></i>')}
    ${more>0?`<button class="dchip more" data-a="tmode" data-v="list">+ ${more} more ${path?'locked':''}</button>`:''}
-   ${!open.length?'<div class="dchip">🏆 Mastered</div>':''}</div>`}
+   ${!open.length?'<div class="dchip">🌳 Fully grown</div>':''}</div>`}
 function vTree(id){const rs=S.realms.filter(r=>r.z===id);if(!rs.length)return `<section class="card"><p class="sub">No branches yet. Switch to 📋 List to add one.</p></section>`;
   const order=[...rs.filter(r=>!isPath(r)||awake(r)),...rs.filter(r=>isPath(r)&&!awake(r))];
-  return `<p class="note" style="margin:0 0 8px">Glowing = do next · dim = later · 🔒 = locked. Tap a skill to see it. Swipe sideways for more branches →</p><div class="tree" style="--tc:${tcol(id)}">${order.map(branch).join('')}</div>`}
+  return `<p class="note" style="margin:0 0 8px">🐝 = do next · 🌱 = later · 🌰 = not yet. Tap one to grow it. Swipe sideways for more branches →</p><div class="tree" style="--tc:${tcol(id)}">${order.map(branch).join('')}</div>`}
 function nodeSheet(r,i){const R=find('realms',r),q=find('quests',i,r);if(!R||!q)return;const k=R.quests.indexOf(q),lock=isPath(R)&&(!awake(R)||k!==stepOf(R));
   const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Skill"><p class="plab">${esc(R.icon+' '+R.name)}${isPath(R)?` · step ${k+1}/${R.quests.length}`:''}</p><h2 style="margin:4px 0 6px">${esc(q.t)}</h2>${q.note?`<p class="sub">${esc(q.note)}</p>`:''}
-   <p class="note">${(q.xp||20)*(R.boost||1)} XP${q.min?` · ⏱ ${fmin(+q.min)}`:''}${q.due?` · 📅 ${dshortQ(q.due)}`:''}</p>
+   <p class="note">${(q.xp||20)*(R.boost||1)} XP${q.min?` · ⏱ ${fmin(+q.min)}`:''}${q.due?` · 📅 ${dshortQ(q.due)}`:''}</p>${linksFor(q,R)}
    ${lock?`<div class="warnbox">${awake(R)?'🔒 Finish the step before this one first.':'This path is on the bench. Equip it first.'}</div>`:''}
-   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${lock?'':`<button class="btn pri" style="flex:1 1 140px" data-a="toggle" data-c="quests" data-r="${r}" data-i="${i}">${q.done?'↩︎ Not done':'✓ Learned it'}</button><button class="btn" data-a="star" data-r="${r}" data-i="${i}">${q.star?'★ Unstar':'☆ Next up'}</button>`}<button class="btn" data-a="wskip">Close</button></div></div>`;
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${lock?'':`<button class="btn pri" style="flex:1 1 140px" data-a="toggle" data-c="quests" data-r="${r}" data-i="${i}">${q.done?'↩︎ Not done':'🌸 Done'}</button><button class="btn" data-a="star" data-r="${r}" data-i="${i}">${q.star?'★ Unstar':'☆ Next up'}</button>`}<button class="btn" data-a="wskip">Close</button></div></div>`;
   sh.classList.add('show')}
 // ---------- Journal ----------
 function openDone(c,k,word,cls){const L=S[c]||[];if(editing)return L.map(x=>trow(c,x,cls)).join('');const o=L.filter(x=>!x.done),d=L.filter(x=>x.done);
@@ -462,8 +471,41 @@ function settings(){const g={};(S.links||[]).forEach(l=>(g[l.g]=g[l.g]||[]).push
 function reflect(w){$('toast').classList.remove('show');const sh=$('sheet');sh.dataset.t=w.t;sh.dataset.feel='';
   sh.innerHTML=`<div class="card" role="dialog" aria-label="Reflect"><h2>🏆 Pause. Enjoy it.</h2><p class="sub">${esc(w.t)}</p><b>How did it actually go?</b><div class="feel">${['😍','🙂','😬'].map(f=>`<button class="btn" data-a="feel" data-v="${f}">${f}</button>`).join('')}</div><textarea class="field" id="wnote" style="min-height:90px" placeholder="What worked? What would you do differently?"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Skip</button><button class="btn pri" style="flex:1" data-a="wsave">Save to Wins (+10 XP)</button></div></div>`;
   sh.classList.add('show')}
-function capture(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Capture"><h2>＋ Catch it</h2><p class="sub">Don't sort it now. One thing per line. It waits in 📥 on the Skills tab.</p><textarea class="field" id="cap" style="min-height:110px" placeholder="Call the venue about Saturday…"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="wskip">Cancel</button><button class="btn pri" style="flex:1" data-a="capsave">Save</button></div></div>`;
+function capture(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Plant a thought"><h2>🌱 Plant a thought</h2><p class="sub">Say anything: a to-do, a bill, a new thing to learn, a date. The bee sorts it and you confirm.</p><textarea class="field" id="cap" style="min-height:120px" placeholder="Netflix $15.49 a month&#10;learn sourdough bread&#10;dentist Dec 12"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" data-a="wskip">Cancel</button><button class="btn" data-a="capsave">📥 Just save</button><button class="btn pri" style="flex:1 1 140px" data-a="capsort">🐝 Sort it</button></div></div>`;
   sh.classList.add('show');setTimeout(()=>{const c=$('cap');if(c)c.focus()},50)}
+let pending=[];
+const PRIV=new Set(['lulu']);
+function catalog(){return{today:dkey(),trees:Z().filter(z=>!PRIV.has(z.id)).map(z=>({id:z.id,name:z.name})),branches:S.realms.filter(r=>!PRIV.has(r.z)).map(r=>({id:r.id,tree:r.z,name:r.name}))}}
+async function capsort(){const v=(($('cap')||{}).value||'').trim();if(!v)return;const sh=$('sheet');
+  sh.innerHTML=`<div class="card"><h2>🐝 Sorting…</h2><p class="sub">Buzzing through your note.</p></div>`;
+  let res=null,err='';try{if(!sb||!user)throw new Error('signin');const r=await sb.functions.invoke('sort',{body:{text:v,catalog:catalog()}});if(r.error)throw r.error;res=r.data}catch(e){err=String((e&&e.message)||e)}
+  if(!res||!res.items||!res.items.length){commit(s=>{s.inbox=s.inbox||[];v.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Saved to sort later');sh.classList.remove('show');
+    if(err)toast(/signin/.test(err)?'📥 Saved. Sign in to use the bee sorter.':'📥 Saved. The bee sorter isn\'t set up yet (needs the API key).');return}
+  pending=res.items;showPending()}
+const destOpts=sel=>`<option value="inbox" ${sel==='inbox'?'selected':''}>📥 To sort later</option>`+Z().map(z=>{const rs=S.realms.filter(r=>r.z===z.id);return rs.length?`<optgroup label="${esc(z.icon+' '+z.name)}">${rs.map(r=>`<option value="r:${r.id}" ${sel==='r:'+r.id?'selected':''}>${esc(r.icon+' '+r.name)}</option>`).join('')}</optgroup>`:''}).join('');
+function pdest(it){if(it.kind==='skill'&&find('realms',it.branch_id))return 'r:'+it.branch_id;return it.kind==='skill'?'inbox':it.kind}
+function plabel(it){const m=it.amount!=null?' · $'+it.amount:'';return({new_branch:`🌿 New branch: ${(it.new_icon||'🌱')+' '+(it.new_name||it.text)} in ${(zm(it.tree_id)||{}).name||'?'}`,new_tree:`🌳 New tree: ${(it.new_icon||'🌱')+' '+(it.new_name||it.text)}`,budget:`💰 Budget → ${it.budget_section||'?'}${m}`,habit:`🔁 Habit (${it.freq||'day'})`,date:`📅 Date ${it.date||'?'}`}[it.kind])||''}
+function showPending(){const sh=$('sheet');sh.innerHTML=`<div class="card" role="dialog" aria-label="Sorted"><h2>🐝 Here's where they go</h2><p class="sub">Change any spot, then plant them.</p>${pending.map((it,k)=>{const d=pdest(it),special=!(d==='inbox'||d.startsWith('r:'));
+   return `<div class="prop"><input class="t" value="${esc(it.text)}" data-pk="${k}" aria-label="Item">${special?`<p class="note">${esc(plabel(it))}${it.skills&&it.skills.length?' · '+it.skills.length+' starter skills':''}</p>`:''}<select class="field" data-pd="${k}" aria-label="Where">${special?`<option value="${d}" selected>${esc(plabel(it))}</option>`:''}${destOpts(d)}</select><small class="note">${esc(it.reason||'')}</small></div>`}).join('')}
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-a="wskip">Cancel</button><button class="btn pri" style="flex:1" data-a="plant">🌱 Plant ${pending.length}</button></div></div>`;sh.classList.add('show')}
+function plant(){document.querySelectorAll('[data-pk]').forEach(el=>{pending[+el.dataset.pk].text=el.value});
+  const dest=k=>{const el=document.querySelector(`[data-pd="${k}"]`);return el?el.value:'inbox'};const n=pending.length;
+  commit(s=>{pending.forEach((it,k)=>{const d=dest(k),t=String(it.text||'').trim();if(!t)return;
+    if(d.startsWith('r:')){const R=s.realms.find(r=>r.id===d.slice(2));if(R){R.quests.push({id:uid(),t,xp:20});return}}
+    if(d==='new_branch'||d==='new_tree'){s.zones=s.zones||[];let z=it.tree_id;if(d==='new_tree'||!s.zones.find(x=>x.id===z)){z=uid();s.zones.push({id:z,icon:it.new_icon||'🌱',name:it.new_name||t})}
+      s.realms.push({id:uid(),z,icon:it.new_icon||'🌱',name:it.new_name||t,quests:(it.skills&&it.skills.length?it.skills:[t]).map(x=>({id:uid(),t:x,xp:20}))});return}
+    if(d==='budget'&&it.budget_section&&s.budget){const L=s.budget[it.budget_section]=s.budget[it.budget_section]||[];const o={id:uid(),t};if(it.budget_section==='debts')o.left=+it.amount||0;else o.amt=+it.amount||0;if(it.budget_section==='yearly')o.due=it.date||dkey();L.push(o);return}
+    if(d==='habit'){s.habits=s.habits||[];const h={id:uid(),t,log:{}};if(it.freq&&it.freq!=='day')h.freq=it.freq;s.habits.push(h);return}
+    if(d==='date'&&it.date){s.dates=s.dates||[];s.dates.push({id:uid(),t,d:it.date});return}
+    s.inbox=s.inbox||[];s.inbox.push({id:uid(),t,d:dkey()})})},`🌱 Planted ${n}`);
+  pending=[];$('sheet').classList.remove('show')}
+// ---------- learning links ----------
+const RES=[[/justinguitar/i,'https://www.justinguitar.com'],[/musictheory\.net/i,'https://www.musictheory.net'],[/khan academy/i,'https://www.khanacademy.org'],[/monkeytype/i,'https://monkeytype.com'],[/typingclub/i,'https://www.typingclub.com'],[/keybr/i,'https://www.keybr.com'],[/readingsoft/i,'https://www.readingsoft.com'],[/iris reading/i,'https://irisreading.com'],[/duolingo/i,'https://www.duolingo.com'],[/language transfer/i,'https://www.languagetransfer.org'],[/dreaming spanish/i,'https://www.dreamingspanish.com'],[/hellotalk/i,'https://www.hellotalk.com'],[/tonegym/i,'https://tonegym.co'],[/privacy guides/i,'https://www.privacyguides.org'],[/linux command line/i,'https://linuxcommand.org/tlcl.php'],[/\butm\b/i,'https://mac.getutm.app'],[/coursera/i,'https://www.coursera.org'],[/wave\b.*bookkeeping|set up wave/i,'https://www.waveapps.com'],[/nolo/i,'https://www.nolo.com'],[/irs self-employed/i,'https://www.irs.gov/businesses/small-businesses-self-employed/self-employed-individuals-tax-center'],[/buzzsprout/i,'https://www.buzzsprout.com'],[/yoyoexpert/i,'https://www.yoyoexpert.com'],[/ein from the irs|get an ein/i,'https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number']];
+function topicOf(q,R){const t=String(q.t).replace(/\(.*?\)/g,'').replace(/^(\p{Extended_Pictographic}️?\s*)+/u,'').replace(/^(.{1,30}?) · /,'').trim();
+  const song=t.match(/^(.+?) — (.+)$/);if(song&&/guitar/i.test(R.name))return `${song[1]} ${song[2]} easy guitar lesson`;
+  const base=t.split(/ — |: /).slice(0,2).join(' ');return `${base} ${/learn|guitar|cook|spanish|massage|audio|podcast|linux|reading|taxes|creator/i.test(R.name)?'beginner tutorial':''}`.trim()}
+function linksFor(q,R){const src=q.url||((RES.find(([re])=>re.test(q.t))||[])[1]),topic=topicOf(q,R);
+  return `<div class="links">${src?`<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">🔗 Source</a>`:''}<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(topic)}" target="_blank" rel="noopener">▶ Videos</a><a class="btn" href="https://duckduckgo.com/?q=${encodeURIComponent(topic)}" target="_blank" rel="noopener">🔎 Learn more</a></div>`}
 
 // ---------- render ----------
 function layoutComb(){document.querySelectorAll('.comb').forEach(box=>{const zs=Z(),W=box.clientWidth,n=zs.length,cols=4,w=W/(cols+0.5),h=w*1.1547,rows=Math.ceil(n/cols);
@@ -486,7 +528,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   if(a==='editon'){editing=true;render();return}
   if(a==='editoff'){editing=false;render();return}
   if(a==='capture'){capture();return}
-  if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Caught. Sort it later on Skills.');return}
+  if(a==='capsort'){capsort();return}
+  if(a==='plant'){plant();return}
+  if(a==='capsave'){const v=($('cap')||{}).value||'',L=v.split('\n').map(x=>x.trim()).filter(Boolean);$('sheet').classList.remove('show');if(!L.length)return;commit(s=>{s.inbox=s.inbox||[];L.forEach(t=>s.inbox.push({id:uid(),t,d:dkey()}))},'📥 Saved. Sort it later in the Garden.');return}
   if(a==='bpaid'){commit(s=>{const y=s.budget.yearly.find(x=>x.id===i);const d=new Date(y.due+'T00:00');d.setMonth(d.getMonth()+(+y.every||12));y.due=dkey(d)},'Paid ✓ Next one moved forward');return}
   if(a==='bdel'){commit(s=>{s.budget[r]=s.budget[r].filter(x=>x.id!==i)},'Deleted');return}
   if(a==='ibdel'){commit(s=>{s.inbox=(s.inbox||[]).filter(x=>x.id!==i)},'Deleted');return}
